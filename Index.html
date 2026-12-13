@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Banco de Palabras — Formación de Emprendedores (UTESA)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+
+    .word-chip {
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .word-chip:not(.used):active {
+      transform: scale(0.96);
+    }
+
+    .blank-slot {
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .blank-slot.drag-over {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    @media (max-width: 1023px) {
+      #word-bank-container.compact-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+      }
+      #word-bank-container.compact-strip .word-chip {
+        flex-shrink: 0;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-black dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Barra Superior Adaptativa -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-black/95 backdrop-blur border-b border-slate-200 dark:border-neutral-800 pt-[env(safe-area-inset-top)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Identidad -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-xs sm:text-sm shrink-0">
+          UT
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+            Banco de Palabras
+          </h1>
+          <p id="round-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">
+            Bloque 1 de 7 • 14 palabras
+          </p>
+        </div>
+      </div>
+
+      <!-- Selector de Bloques (B1-B7) + Tema -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center bg-slate-100 dark:bg-neutral-900 p-0.5 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-x-auto max-w-[205px] sm:max-w-none">
+          <button id="btn-round-1" onclick="switchRound(0)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B1</button>
+          <button id="btn-round-2" onclick="switchRound(1)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B2</button>
+          <button id="btn-round-3" onclick="switchRound(2)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B3</button>
+          <button id="btn-round-4" onclick="switchRound(3)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B4</button>
+          <button id="btn-round-5" onclick="switchRound(4)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B5</button>
+          <button id="btn-round-6" onclick="switchRound(5)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B6</button>
+          <button id="btn-round-7" onclick="switchRound(6)" class="round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all">B7</button>
+        </div>
+
+        <button id="theme-toggle" onclick="toggleDarkMode()" title="Cambiar tema" aria-label="Cambiar tema"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-neutral-800 transition-colors">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-neutral-800">
+      <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5">
+
+    <!-- Panel de Resultados -->
+    <section id="results-banner" class="hidden mb-4 rounded-2xl p-4 border transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="score-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0">
+            <span id="score-fraction" class="text-base sm:text-lg leading-none">14/14</span>
+            <span id="score-percent" class="text-[10px] sm:text-[11px] font-semibold opacity-90 mt-1">100%</span>
+          </div>
+          <div>
+            <h2 id="results-title" class="text-sm sm:text-base font-bold">¡Excelente resultado!</h2>
+            <p id="results-feedback" class="text-xs sm:text-sm opacity-90 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetCurrentRound()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-neutral-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-neutral-700">
+            Reiniciar
+          </button>
+          <button onclick="nextRound()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white">
+            Siguiente bloque
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Responsivo: Móvil 1 Columna / PC 12 Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-6 items-start">
+
+      <!-- BANCO DE PALABRAS -->
+      <aside class="lg:col-span-5 sticky top-[53px] lg:top-20 z-20 order-1 lg:order-2 w-full">
+        <div class="bg-white/95 dark:bg-neutral-950/95 backdrop-blur rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-lg lg:shadow-sm p-3 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-400 truncate">
+                Banco de Palabras
+              </span>
+              <span id="progress-label" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-neutral-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-neutral-800 shrink-0">
+                0/14
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-toggle-bank" onclick="toggleMobileBank()"
+                class="lg:hidden text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-neutral-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-neutral-800">
+                Fila
+              </button>
+              <button onclick="shuffleAllMix()" title="Intercambiar aleatoriamente todos los bloques y palabras"
+                class="text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                Mix
+              </button>
+            </div>
+          </div>
+
+          <!-- Indicador de palabra seleccionada -->
+          <div id="selection-indicator" class="hidden mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-[11px] sm:text-xs text-amber-950 dark:text-amber-200 flex items-center justify-between gap-2">
+            <span class="truncate">Toca un espacio para: <strong id="selected-word-name"></strong></span>
+            <button onclick="clearSelectedWord()" class="font-bold underline shrink-0">Quitar</button>
+          </div>
+
+          <!-- Fichas del Banco -->
+          <div id="word-bank-container" class="flex flex-wrap gap-1.5 max-h-[24vh] sm:max-h-[30vh] lg:max-h-[60vh] overflow-y-auto pr-0.5 transition-all">
+            <!-- Renderizado por JS -->
+          </div>
+
+          <!-- Botones en PC -->
+          <div class="hidden lg:flex mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 items-center gap-2">
+            <button onclick="verifyAnswers()"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition-all">
+              Verificar Respuestas
+            </button>
+            <button onclick="resetCurrentRound()"
+              class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-neutral-800 font-semibold text-sm transition-colors">
+              Reiniciar
+            </button>
+            <button onclick="nextRound()"
+              class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-neutral-800 font-semibold text-sm transition-colors">
+              Sig.
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- LISTA DE 14 ORACIONES -->
+      <section class="lg:col-span-7 order-2 lg:order-1 space-y-2.5 w-full" id="questions-container">
+        <!-- Renderizado por JS -->
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Barra Inferior Fija para Móvil y Tablet con Safe-Area -->
+  <div class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-black/95 backdrop-blur border-t border-slate-200 dark:border-neutral-800 px-3 pt-2 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
+    <div class="max-w-3xl mx-auto flex items-center gap-2">
+      <button onclick="verifyAnswers()"
+        class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-xs shadow-sm">
+        Verificar Respuestas
+      </button>
+      <button onclick="resetCurrentRound()"
+        class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-neutral-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-neutral-800 font-semibold text-xs">
+        Reiniciar
+      </button>
+      <button onclick="nextRound()"
+        class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold text-xs">
+        Sig.
+      </button>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast-notification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 transform -translate-y-6 opacity-0 pointer-events-none transition-all duration-200 bg-neutral-900 text-white border border-neutral-700 px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium whitespace-nowrap">
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    /**
+     * BANCO COMPLETO DE 84 CONCEPTOS CLAVE (6 BLOQUES x 14 PALABRAS)
+     * Basado exclusivamente en "RESUMEN-2P.pdf" (7 páginas).
+     * Sin palabras repetidas entre bloques, sin citas, años ni porcentajes.
+     * BLOQUE 6 (índice 5): Agrupa todas las leyes y el marco legal/institucional de RD.
+     */
+    const REGULAR_ITEMS = [
+      // --- UNIDAD 1: INTELIGENCIA ARTIFICIAL EMPRENDEDORA ---
+      {
+        id: "u1_1",
+        answer: "Inteligencia artificial emprendedora",
+        before: "La ",
+        after: " consiste en la aplicación de tecnologías y herramientas inteligentes para crear, desarrollar, administrar y escalar empresas."
+      },
+      {
+        id: "u1_2",
+        answer: "ChatGPT",
+        before: "En el área de ventas y estrategia, ",
+        after: " se utiliza para generar ideas de negocio, redactar documentos y elaborar estrategias comerciales."
+      },
+      {
+        id: "u1_3",
+        answer: "Canva",
+        before: "En publicidad y marketing, ",
+        after: " permite diseñar logotipos, anuncios, presentaciones y material promocional."
+      },
+      {
+        id: "u1_4",
+        answer: "Microsoft Copilot",
+        before: "En contabilidad y gestión, ",
+        after: " facilita la organización de datos, el análisis financiero y la productividad documental."
+      },
+      {
+        id: "u1_5",
+        answer: "Google Gemini",
+        before: "En atención e inventario, ",
+        after: " sirve para investigación, síntesis de documentos y desarrollo de proyectos."
+      },
+      {
+        id: "u1_6",
+        answer: "supervisión humana",
+        before: "Debido a riesgos como dependencia tecnológica, errores y vulnerabilidad de datos confidenciales, el uso de la IA exige criterio y ",
+        after: "."
+      },
+
+      // --- UNIDAD 2: GESTIÓN DEL FRACASO Y RESILIENCIA EMPRESARIAL ---
+      {
+        id: "u2_1",
+        answer: "Emprendimiento",
+        before: "El ",
+        after: " es el proceso de identificar oportunidades, desarrollar una idea y organizar recursos humanos, materiales, tecnológicos y financieros para crear valor económico y social."
+      },
+      {
+        id: "u2_2",
+        answer: "fracaso empresarial",
+        before: "A diferencia de un error puntual corregible, el ",
+        after: " ocurre cuando una organización no alcanza sus objetivos o pierde sostenibilidad económica y operativa."
+      },
+      {
+        id: "u2_3",
+        answer: "Gestión del fracaso",
+        before: "La ",
+        after: " es el proceso objetivo de reconocer, analizar y enfrentar resultados negativos para corregir errores, reducir riesgos y decidir cuándo modificar una estrategia."
+      },
+      {
+        id: "u2_4",
+        answer: "Resiliencia empresarial",
+        before: "La ",
+        after: " es la capacidad de anticipar, afrontar, resistir, adaptarse y recuperarse ante crisis, combinando la dimensión individual y la organizacional."
+      },
+      {
+        id: "u2_5",
+        answer: "David Kolb",
+        before: "El ciclo de aprendizaje experiencial compuesto por experiencia concreta, observación reflexiva, conceptualización abstracta y experimentación activa corresponde a ",
+        after: "."
+      },
+      {
+        id: "u2_6",
+        answer: "Carol Dweck",
+        before: "La mentalidad de crecimiento, convicción de que las capacidades se desarrollan mediante esfuerzo, práctica y aprendizaje, pertenece a ",
+        after: "."
+      },
+      {
+        id: "u2_7",
+        answer: "Peter Senge",
+        before: "El aprendizaje organizacional en organizaciones que revisan sus procesos continuamente sin esperar una crisis corresponde a ",
+        after: "."
+      },
+      {
+        id: "u2_8",
+        answer: "Cope y Politis",
+        before: "Los autores que demuestran que el fracaso activa una reflexión aplicable a futuros proyectos son ",
+        after: "."
+      },
+      {
+        id: "u2_9",
+        answer: "mala administración financiera",
+        before: "Mezclar finanzas personales con las del negocio, gastar todas las utilidades o sobreendeudarse corresponde a la causa de fracaso llamada ",
+        after: "."
+      },
+      {
+        id: "u2_10",
+        answer: "causas raíz",
+        before: "En la segunda etapa de la gestión del fracaso se investigan las causas distinguiendo ",
+        after: " de síntomas."
+      },
+      {
+        id: "u2_11",
+        answer: "fondo de emergencia",
+        before: "Contar con un ",
+        after: " forma parte de las nueve estrategias para fortalecer la resiliencia empresarial."
+      },
+      {
+        id: "u2_12",
+        answer: "Netflix",
+        before: "",
+        after: " inició como alquiler de DVD por correo y migró al streaming y luego a producción original ante el avance de Internet."
+      },
+      {
+        id: "u2_13",
+        answer: "LEGO",
+        before: "Tras una crisis financiera y estratégica por sobreexpansión, ",
+        after: " reorganizó su administración y volvió a su núcleo de productos."
+      },
+      {
+        id: "u2_14",
+        answer: "Apple",
+        before: "Ante severos problemas comerciales y financieros, ",
+        after: " reestructuró su catálogo de productos e identidad de marca con innovación."
+      },
+
+      // --- UNIDAD 3: PROPIEDAD INTELECTUAL (CONCEPTOS TÉCNICOS) ---
+      {
+        id: "u3_1",
+        answer: "Propiedad intelectual",
+        before: "La ",
+        after: " comprende los derechos que protegen las creaciones de la mente, reconociendo el trabajo creativo e incentivando la innovación."
+      },
+      {
+        id: "u3_2",
+        answer: "Derecho de autor",
+        before: "El ",
+        after: " protege obras literarias, artísticas y científicas originales cuya protección nace con la creación de la obra."
+      },
+      {
+        id: "u3_3",
+        answer: "Propiedad industrial",
+        before: "La ",
+        after: " protege signos distintivos y creaciones comerciales como marcas, patentes, diseños industriales y secretos comerciales mediante registro."
+      },
+      {
+        id: "u3_4",
+        answer: "secretos comerciales",
+        before: "Dentro de la propiedad industrial, la información confidencial resguardada mediante medidas razonables corresponde a los ",
+        after: "."
+      },
+      {
+        id: "u3_5",
+        answer: "diseños industriales",
+        before: "Dentro de la propiedad industrial, la apariencia ornamental de un producto corresponde a los ",
+        after: "."
+      },
+      {
+        id: "u3_6",
+        answer: "Clasificación de Niza",
+        before: "El registro de marcas se rige por la ",
+        after: ", que divide las clases internacionales en productos y servicios."
+      },
+      {
+        id: "u3_7",
+        answer: "Productos",
+        before: "Dentro de la Clasificación de Niza, las primeras clases corresponden a ",
+        after: "."
+      },
+      {
+        id: "u3_8",
+        answer: "Servicios",
+        before: "Dentro de la Clasificación de Niza, las últimas clases corresponden a ",
+        after: "."
+      },
+
+      // --- UNIDAD 4: MARKETING DIGITAL Y REDES SOCIALES ---
+      {
+        id: "u4_1",
+        answer: "Marketing digital",
+        before: "El ",
+        after: " es la aplicación de estrategias de publicidad y comercialización mediante sitios web, buscadores, correo electrónico y redes sociales."
+      },
+      {
+        id: "u4_2",
+        answer: "comercio social",
+        before: "La venta directa dentro de plataformas como redes sociales se denomina ",
+        after: " (Social Commerce)."
+      },
+      {
+        id: "u4_3",
+        answer: "marketing conversacional",
+        before: "Entre las siete tendencias actuales del marketing digital destaca el ",
+        after: " junto a videos cortos, IA y contenido auténtico."
+      },
+      {
+        id: "u4_4",
+        answer: "cambios algorítmicos",
+        before: "Una desventaja de las redes sociales para las empresas son los ",
+        after: " que reducen el alcance orgánico."
+      },
+      {
+        id: "u4_5",
+        answer: "publicidad engañosa",
+        before: "En ética digital, las empresas deben resguardar la privacidad de los datos recolectados y evitar la ",
+        after: "."
+      },
+      {
+        id: "u4_6",
+        answer: "público objetivo",
+        before: "El ",
+        after: " es el segmento definido por edad, ubicación, gustos, necesidades e intereses al que se dirige la estrategia."
+      },
+      {
+        id: "u4_7",
+        answer: "posicionamiento de marca",
+        before: "El ",
+        after: " es el lugar distintivo que ocupa la marca en la mente del consumidor frente a sus competidores."
+      },
+
+      // --- UNIDAD 5: COMERCIO ELECTRÓNICO Y DROPSHIPPING ---
+      {
+        id: "u5_1",
+        answer: "comercio electrónico",
+        before: "Según la OCDE, el ",
+        after: " es la compra o venta de bienes y servicios mediante redes informáticas donde lo determinante es que el pedido sea electrónico."
+      },
+      {
+        id: "u5_2",
+        answer: "Michael Aldrich",
+        before: "El hito histórico del teleshopping fue desarrollado por ",
+        after: "."
+      },
+      {
+        id: "u5_3",
+        answer: "B2C",
+        before: "El tipo de comercio electrónico de empresa a consumidor (como Amazon, Shein y tiendas en Instagram) es ",
+        after: "."
+      },
+      {
+        id: "u5_4",
+        answer: "B2B",
+        before: "El tipo de comercio electrónico de empresa a empresa (como Alibaba y mayoristas) que representa el mayor volumen global es ",
+        after: "."
+      },
+      {
+        id: "u5_5",
+        answer: "C2C",
+        before: "El tipo de comercio electrónico de consumidor a consumidor (como Corotos y Facebook Marketplace) es ",
+        after: "."
+      },
+      {
+        id: "u5_6",
+        answer: "C2B",
+        before: "El tipo de comercio electrónico de consumidor a empresa (como servicios freelance) es ",
+        after: "."
+      },
+      {
+        id: "u5_7",
+        answer: "B2G",
+        before: "El tipo de comercio electrónico de empresa a gobierno (como el Portal Transaccional de la DGCP) es ",
+        after: "."
+      },
+      {
+        id: "u5_8",
+        answer: "billeteras digitales",
+        before: "A nivel mundial, los medios de pago que predominan en el comercio electrónico son las ",
+        after: "."
+      },
+      {
+        id: "u5_9",
+        answer: "abandono de carrito",
+        before: "La desconfianza y la logística de devoluciones se reflejan en una elevada tasa promedio de ",
+        after: "."
+      },
+      {
+        id: "u5_10",
+        answer: "dropshipping",
+        before: "El ",
+        after: " es un método de cumplimiento minorista en el que la tienda vende primero y compra después sin inventario propio."
+      },
+      {
+        id: "u5_11",
+        answer: "oberlo y dsers",
+        before: "El dropshipping se popularizó con Shopify, AliExpress y conectores como ",
+        after: "."
+      },
+
+      // --- UNIDAD 6: LIDERAZGO Y MENTALIDAD EMPRENDEDORA ---
+      {
+        id: "u6_1",
+        answer: "Liderazgo",
+        before: "El ",
+        after: " es el proceso de influir en un grupo para alcanzar metas compartidas, sustentado en confianza, ejemplo y visión."
+      },
+      {
+        id: "u6_2",
+        answer: "Daniel Goleman",
+        before: "La inteligencia emocional como cualidad fundamental del líder fue desarrollada por ",
+        after: "."
+      },
+      {
+        id: "u6_3",
+        answer: "Stephen Covey",
+        before: "La comunicación bidireccional mediante escucha activa y aprendizaje continuo en el liderazgo se asocia con ",
+        after: "."
+      },
+      {
+        id: "u6_4",
+        answer: "Kurt Lewin",
+        before: "Los estilos de liderazgo autoritario, democrático y liberal (laissez-faire) corresponden a ",
+        after: "."
+      },
+      {
+        id: "u6_5",
+        answer: "liderazgo transformacional",
+        before: "El ",
+        after: " inspira visión y estimula el potencial de los colaboradores, a diferencia del transaccional basado en intercambio de recompensas."
+      },
+      {
+        id: "u6_6",
+        answer: "Hersey y Blanchard",
+        before: "El liderazgo situacional, ajustado a la madurez y competencia del equipo, corresponde a ",
+        after: "."
+      },
+      {
+        id: "u6_7",
+        answer: "Robert Greenleaf",
+        before: "El liderazgo de servicio, que prioriza el bienestar y crecimiento del equipo, fue propuesto por ",
+        after: "."
+      },
+      {
+        id: "u6_8",
+        answer: "jefe",
+        before: "Según Zaleznik y Kotter, el ",
+        after: " gestiona complejidad mediante autoridad formal, órdenes, control y dice «vayan», mientras el líder gestiona el cambio y dice «vamos»."
+      },
+      {
+        id: "u6_9",
+        answer: "Peter Drucker",
+        before: "El autor que concibió el emprendimiento y la innovación como una práctica y disciplina sistemática aprendible es ",
+        after: "."
+      },
+      {
+        id: "u6_10",
+        answer: "intraemprendimiento",
+        before: "La actitud orientada a detectar oportunidades y crear valor dentro de una organización existente se denomina ",
+        after: "."
+      },
+      {
+        id: "u6_11",
+        answer: "Teresa Amabile",
+        before: "La autora que vincula la creatividad con experiencia, pensamiento creativo y motivación intrínseca es ",
+        after: "."
+      },
+      {
+        id: "u6_12",
+        answer: "Israel Kirzner",
+        before: "Junto a Shane y Venkataraman, ",
+        after: " destaca el estado de alerta para detectar oportunidades en cambios del entorno."
+      },
+      {
+        id: "u6_13",
+        answer: "Daniel Kahneman",
+        before: "El autor que advierte sobre los sesgos intuitivos al tomar decisiones es ",
+        after: "."
+      },
+      {
+        id: "u6_14",
+        answer: "Saras Sarasvathy",
+        before: "La autora que propone gestionar el riesgo aplicando el principio de pérdida asumible es ",
+        after: "."
+      },
+      {
+        id: "u6_15",
+        answer: "Simon Sinek",
+        before: "Comunicar primero el propósito o «porqué» para inspirar al equipo es el planteamiento de ",
+        after: "."
+      },
+      {
+        id: "u6_16",
+        answer: "Patrick Lencioni",
+        before: "Las cinco disfunciones de equipo (falta de confianza, temor al conflicto, falta de compromiso, evasión de responsabilidad y desatención a resultados) pertenecen a ",
+        after: "."
+      },
+
+      // --- UNIDAD 7: INNOVACIÓN Y MODELOS DE NEGOCIOS ---
+      {
+        id: "u7_1",
+        answer: "Joseph Schumpeter",
+        before: "El autor que definió la destrucción creativa como el reemplazo de lo viejo por lo nuevo es ",
+        after: "."
+      },
+      {
+        id: "u7_2",
+        answer: "innovación disruptiva o radical",
+        before: "La ",
+        after: " transforma industrias y crea nuevos hábitos de consumo con mayor riesgo inicial, como la fotografía digital frente a Kodak."
+      },
+      {
+        id: "u7_3",
+        answer: "Osterwalder y Pigneur",
+        before: "El Business Model Canvas que organiza el negocio en nueve bloques y tres zonas fue desarrollado por ",
+        after: "."
+      },
+      {
+        id: "u7_4",
+        answer: "Propuesta de valor",
+        before: "En el centro del Business Model Canvas se ubica el bloque de ",
+        after: "."
+      },
+      {
+        id: "u7_5",
+        answer: "Freemium",
+        before: "El modelo contemporáneo ",
+        after: " ofrece una versión básica gratuita y funciones avanzadas de pago, como Spotify y Canva."
+      },
+      {
+        id: "u7_6",
+        answer: "SaaS",
+        before: "El modelo de negocio basado en software en la nube mediante licencia periódica se denomina ",
+        after: "."
+      },
+      {
+        id: "u7_7",
+        answer: "Kim y Mauborgne",
+        before: "Los autores que distinguen los Océanos Rojos (mercados saturados) de los Océanos Azules (nuevos espacios sin competencia, como Cirque du Soleil) son ",
+        after: "."
+      },
+      {
+        id: "u7_8",
+        answer: "Eric Ries",
+        before: "El método Lean Startup basado en el ciclo Construir (MVP) → Medir → Aprender para decidir si escalar o pivotar pertenece a ",
+        after: "."
+      },
+
+      // --- CONCEPTOS ADICIONALES CLAVE DEL COMPENDIO (COMPLETANDO 84 ÍTEMS GENERALES = 6 BLOQUES + B6 LEYES) ---
+      {
+        id: "u3_9",
+        answer: "patentes",
+        before: "Dentro de la propiedad industrial, los derechos exclusivos concedidos sobre invenciones con requisitos legales se denominan ",
+        after: "."
+      },
+      {
+        id: "u4_8",
+        answer: "contenido auténtico",
+        before: "Junto a videos cortos, inteligencia artificial y marketing de influencers, el ",
+        after: " forma parte de las tendencias actuales del marketing digital."
+      },
+      {
+        id: "u5_12",
+        answer: "tarjetas",
+        before: "A diferencia del promedio mundial donde lideran las billeteras digitales, en República Dominicana predominan las ",
+        after: " de crédito y débito procesadas por AZUL, CardNet y Visanet."
+      },
+      {
+        id: "u5_13",
+        answer: "courier",
+        before: "Las compras internacionales en línea realizadas desde República Dominicana suelen emplear servicios de ",
+        after: " o casillero."
+      },
+      {
+        id: "u5_14",
+        answer: "Shopify y WooCommerce",
+        before: "Para operar una tienda propia en comercio electrónico con control total de marca se utilizan plataformas como ",
+        after: "."
+      },
+      {
+        id: "u5_15",
+        answer: "CJdropshipping y Spocket",
+        before: "Además de AliExpress con DSers, entre los principales proveedores para dropshipping destacan ",
+        after: "."
+      },
+      {
+        id: "u5_16",
+        answer: "Google Trends",
+        before: "Para investigar demanda y elegir un nicho de dropshipping junto a Meta Ad Library y TikTok Creative Center se emplea ",
+        after: "."
+      },
+      {
+        id: "u6_17",
+        answer: "liderazgo transaccional",
+        before: "El ",
+        after: " se basa en el intercambio de metas y recompensas o sanciones según el cumplimiento de resultados."
+      },
+      {
+        id: "u6_18",
+        answer: "objetivos SMART",
+        before: "En la sinergia entre liderazgo y emprendimiento, el líder articula ",
+        after: " y combina motivación intrínseca y extrínseca."
+      },
+      {
+        id: "u7_9",
+        answer: "creatividad e invención",
+        before: "Antes de llegar a la innovación comercial, se distinguen la ",
+        after: ", que consisten respectivamente en imaginar ideas nuevas y materializar algo nuevo."
+      },
+      {
+        id: "u7_10",
+        answer: "innovación incremental",
+        before: "La ",
+        after: " mejora gradualmente productos o procesos existentes con bajo riesgo y resultados rápidos."
+      },
+      {
+        id: "u7_11",
+        answer: "Suscripción",
+        before: "El modelo de negocio de ",
+        after: " cobra una cuota periódica por acceso continuo, como ocurre en Netflix y Microsoft 365."
+      },
+      {
+        id: "u7_12",
+        answer: "Marketplace",
+        before: "El modelo de ",
+        after: " consiste en la intermediación entre compradores y vendedores cobrando una comisión, como Amazon y Mercado Libre."
+      },
+      {
+        id: "u7_13",
+        answer: "Uber y Airbnb",
+        before: "Casos emblemáticos de innovación en modelos de negocio sin flota propia ni hoteles propios son ",
+        after: "."
+      }
+    ];
+
+    /**
+     * BLOQUE 6 EXCLUSIVO (14 ÍTEMS):
+     * Todas las leyes y el marco legal e institucional de República Dominicana
+     * reunidos en un mismo bloque para evitar dispersión.
+     */
+    const LAWS_AND_LEGAL_BLOCK = [
+      {
+        id: "leg_1",
+        answer: "Ley 688-16",
+        before: "En República Dominicana, la ",
+        after: " fomenta el emprendimiento y las MIPYMES como motores de empleo y desarrollo."
+      },
+      {
+        id: "leg_2",
+        answer: "Ley 32-23",
+        before: "Para formalizar el comercio electrónico en República Dominicana se requiere inscripción en la DGII, obtención de RNC y cumplimiento gradual de la ",
+        after: " de facturación electrónica."
+      },
+      {
+        id: "leg_3",
+        answer: "Ley de Aduanas 168-21",
+        before: "En materia de importación, la ",
+        after: " exonera envíos personales por courier hasta un límite establecido, pero las importaciones con fines comerciales tributan."
+      },
+      {
+        id: "leg_4",
+        answer: "Ley 358-05",
+        before: "La protección legal de los derechos de los compradores a través de Pro Consumidor está regulada por la ",
+        after: "."
+      },
+      {
+        id: "leg_5",
+        answer: "Ley 172-13",
+        before: "La protección integral de los datos personales en República Dominicana se rige por la ",
+        after: "."
+      },
+      {
+        id: "leg_6",
+        answer: "Ley 126-02",
+        before: "El comercio electrónico, los documentos digitales y las firmas digitales en República Dominicana se regulan mediante la ",
+        after: "."
+      },
+      {
+        id: "leg_7",
+        answer: "ONAPI",
+        before: "La institución dominicana que registra nombres comerciales, marcas, logotipos, patentes y diseños industriales es la ",
+        after: "."
+      },
+      {
+        id: "leg_8",
+        answer: "E-SERPI",
+        before: "La plataforma electrónica de la ONAPI para gestionar solicitudes de propiedad industrial en línea se denomina ",
+        after: "."
+      },
+      {
+        id: "leg_9",
+        answer: "ONDA",
+        before: "La institución dominicana que protege obras intelectuales y artísticas como libros, composiciones musicales, audiovisuales y software es la ",
+        after: "."
+      },
+      {
+        id: "leg_10",
+        answer: "DGII y RNC",
+        before: "La formalización fiscal de un emprendimiento en República Dominicana exige la inscripción ante la ",
+        after: "."
+      },
+      {
+        id: "leg_11",
+        answer: "AZUL",
+        before: "Debido a que Shopify Payments no opera en República Dominicana, debe integrarse una pasarela de pago local como ",
+        after: "."
+      },
+      {
+        id: "leg_12",
+        answer: "DGCP",
+        before: "Las ventas de empresas al Estado o Gobierno dominicano (B2G) se canalizan mediante el Portal Transaccional de la ",
+        after: "."
+      },
+      {
+        id: "leg_13",
+        answer: "FTC",
+        before: "En Estados Unidos, la ",
+        after: " exige el envío dentro del plazo anunciado o en un máximo reglamentario, mientras la exención arancelaria de minimis fue suspendida."
+      },
+      {
+        id: "leg_14",
+        answer: "Café Santo Domingo y Presidente",
+        before: "En el marco institucional de propiedad industrial en República Dominicana, ",
+        after: " son ejemplos emblemáticos de marcas registradas ante ONAPI."
+      }
+    ];
+
+    const TOTAL_BLOCKS = 7;
+    const ITEMS_PER_BLOCK = 14;
+
+    let currentRoundIndex = 0;
+    let blockDecks = [];
+    let activeQuestions = [];
+    let shuffledBank = [];
+    let userAnswers = {};
+    let selectedBankWord = null;
+    let isVerified = false;
+    let isCompactStrip = false;
+    let toastTimeout = null;
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .toString()
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast-notification");
+      const text = document.getElementById("toast-message");
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove("translate-y-6", "-translate-y-6", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("-translate-y-6", "opacity-0");
+        toast.classList.remove("translate-y-0", "opacity-100");
+      }, 2200);
+    }
+
+    function buildRandomDecks() {
+      // Garantizar que ningún bloque repita palabras:
+      // Bloques B1, B2, B3, B4, B5 y B7 toman particiones disjuntas (sin reemplazo) de los 84 conceptos generales.
+      // Bloque 6 (B6) contiene exclusivamente las 14 leyes e instituciones legales de RD.
+      const pool = shuffleArray(REGULAR_ITEMS);
+      blockDecks = [];
+      let poolCursor = 0;
+      for (let b = 0; b < TOTAL_BLOCKS; b++) {
+        if (b === 5) {
+          blockDecks.push(shuffleArray(LAWS_AND_LEGAL_BLOCK));
+        } else {
+          blockDecks.push(pool.slice(poolCursor, poolCursor + ITEMS_PER_BLOCK));
+          poolCursor += ITEMS_PER_BLOCK;
+        }
+      }
+    }
+
+    function switchRound(roundIdx) {
+      currentRoundIndex = roundIdx;
+      userAnswers = {};
+      selectedBankWord = null;
+      isVerified = false;
+
+      if (!blockDecks.length) {
+        buildRandomDecks();
+      }
+
+      activeQuestions = shuffleArray(blockDecks[roundIdx]);
+      shuffledBank = shuffleArray(activeQuestions.map(q => q.answer));
+
+      for (let i = 0; i < TOTAL_BLOCKS; i++) {
+        const tab = document.getElementById(`btn-round-${i + 1}`);
+        if (!tab) continue;
+        if (i === roundIdx) {
+          tab.className = "round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-700 text-white shadow-sm";
+        } else {
+          tab.className = "round-tab px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800";
+        }
+      }
+
+      const subtitle = document.getElementById("round-subtitle");
+      if (subtitle) {
+        if (roundIdx === 5) {
+          subtitle.textContent = `Bloque 6 de ${TOTAL_BLOCKS} • Leyes y Marco Legal RD`;
+        } else {
+          subtitle.textContent = `Bloque ${roundIdx + 1} de ${TOTAL_BLOCKS} • ${ITEMS_PER_BLOCK} palabras únicas`;
+        }
+      }
+
+      document.getElementById("results-banner").classList.add("hidden");
+      renderAll();
+    }
+
+    function shuffleAllMix() {
+      buildRandomDecks();
+      switchRound(currentRoundIndex);
+      showToast("Bloques mezclados sin repetir palabras (B6 = Leyes RD)");
+    }
+
+    function resetCurrentRound() {
+      userAnswers = {};
+      selectedBankWord = null;
+      isVerified = false;
+      document.getElementById("results-banner").classList.add("hidden");
+      renderAll();
+      showToast("Bloque reiniciado");
+    }
+
+    function nextRound() {
+      if (currentRoundIndex === TOTAL_BLOCKS - 1) {
+        buildRandomDecks();
+        switchRound(0);
+        showToast("Nuevo ciclo aleatorio iniciado");
+      } else {
+        switchRound(currentRoundIndex + 1);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle("dark");
+    }
+
+    function toggleMobileBank() {
+      isCompactStrip = !isCompactStrip;
+      const container = document.getElementById("word-bank-container");
+      const btn = document.getElementById("btn-toggle-bank");
+      if (isCompactStrip) {
+        container.classList.add("compact-strip");
+        btn.textContent = "Cuadrícula";
+      } else {
+        container.classList.remove("compact-strip");
+        btn.textContent = "Fila";
+      }
+    }
+
+    function selectBankWord(word) {
+      if (isVerified) return;
+      if (selectedBankWord === word) {
+        selectedBankWord = null;
+      } else {
+        selectedBankWord = word;
+      }
+      renderWordBank();
+      renderQuestions();
+    }
+
+    function clearSelectedWord() {
+      selectedBankWord = null;
+      renderWordBank();
+      renderQuestions();
+    }
+
+    function assignWordToSlot(qIdx, word) {
+      if (isVerified || !word) return;
+      Object.keys(userAnswers).forEach(key => {
+        if (userAnswers[key] === word) {
+          delete userAnswers[key];
+        }
+      });
+      userAnswers[qIdx] = word;
+      selectedBankWord = null;
+      renderAll();
+    }
+
+    function handleSlotClick(qIdx) {
+      if (isVerified) return;
+      if (selectedBankWord) {
+        assignWordToSlot(qIdx, selectedBankWord);
+      } else if (userAnswers[qIdx]) {
+        delete userAnswers[qIdx];
+        renderAll();
+      } else {
+        showToast("Toca primero una palabra del banco");
+      }
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k]).length;
+      const pct = Math.round((answeredCount / ITEMS_PER_BLOCK) * 100);
+      document.getElementById("progress-label").textContent = `${answeredCount}/${ITEMS_PER_BLOCK}`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderWordBank() {
+      const container = document.getElementById("word-bank-container");
+      const indicator = document.getElementById("selection-indicator");
+      const selectedName = document.getElementById("selected-word-name");
+
+      if (selectedBankWord) {
+        indicator.classList.remove("hidden");
+        selectedName.textContent = selectedBankWord;
+      } else {
+        indicator.classList.add("hidden");
+      }
+
+      const usedSet = new Set(Object.values(userAnswers));
+      container.innerHTML = "";
+
+      shuffledBank.forEach((word) => {
+        const isUsed = usedSet.has(word);
+        const isSelected = selectedBankWord === word;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = word;
+        btn.draggable = !isUsed && !isVerified;
+
+        if (isUsed) {
+          btn.className = "word-chip used px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-neutral-900 text-slate-400 dark:text-neutral-600 border border-slate-200 dark:border-neutral-800 line-through cursor-default";
+          btn.disabled = true;
+        } else if (isSelected) {
+          btn.className = "word-chip px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black border border-amber-400 shadow-sm cursor-pointer";
+        } else {
+          btn.className = "word-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-emerald-50 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-neutral-700 cursor-pointer";
+        }
+
+        btn.addEventListener("click", () => selectBankWord(word));
+        btn.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", word);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      activeQuestions.forEach((item, idx) => {
+        const userVal = userAnswers[idx] || "";
+        const isCorrect = isVerified && normalizeText(userVal) === normalizeText(item.answer);
+        const isWrong = isVerified && !isCorrect;
+
+        const card = document.createElement("div");
+        let cardBorder = "border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-950";
+        if (isCorrect) {
+          cardBorder = "border-emerald-600/80 bg-emerald-50/40 dark:bg-emerald-950/25";
+        } else if (isWrong) {
+          cardBorder = "border-rose-600/80 bg-rose-50/40 dark:bg-rose-950/25";
+        }
+
+        card.className = `rounded-2xl border p-3.5 sm:p-4 transition-colors ${cardBorder}`;
+
+        let slotStyle = "";
+        if (isCorrect) {
+          slotStyle = "border-emerald-500 bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 font-bold";
+        } else if (isWrong) {
+          slotStyle = "border-rose-500 bg-rose-600/20 text-rose-700 dark:text-rose-300 font-bold line-through";
+        } else if (userVal) {
+          slotStyle = "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold";
+        } else if (selectedBankWord) {
+          slotStyle = "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30 text-amber-600 dark:text-amber-300";
+        } else {
+          slotStyle = "border-slate-300 dark:border-neutral-700 bg-slate-100/70 dark:bg-neutral-900 text-slate-400 dark:text-neutral-500";
+        }
+
+        const slotDisplay = userVal ? userVal : "________________";
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <div class="flex-1 text-[13px] sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              <span>${item.before}</span>
+              <button type="button"
+                data-qidx="${idx}"
+                class="blank-slot inline-flex items-center justify-center min-w-[125px] max-w-full px-2.5 py-1 my-0.5 rounded-lg border-2 border-dashed text-xs sm:text-sm align-baseline cursor-pointer ${slotStyle}">
+                ${slotDisplay}
+              </button>
+              <span>${item.after}</span>
+              ${isWrong ? `
+                <div class="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                  Respuesta correcta: <span class="underline">${item.answer}</span>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+
+        const slotBtn = card.querySelector(".blank-slot");
+        slotBtn.addEventListener("click", () => handleSlotClick(idx));
+        slotBtn.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          slotBtn.classList.add("drag-over");
+        });
+        slotBtn.addEventListener("dragleave", () => {
+          slotBtn.classList.remove("drag-over");
+        });
+        slotBtn.addEventListener("drop", (e) => {
+          e.preventDefault();
+          slotBtn.classList.remove("drag-over");
+          const droppedWord = e.dataTransfer.getData("text/plain");
+          if (droppedWord) assignWordToSlot(idx, droppedWord);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderWordBank();
+      renderQuestions();
+      updateProgress();
+    }
+
+    function verifyAnswers() {
+      isVerified = true;
+      selectedBankWord = null;
+
+      let correctCount = 0;
+      activeQuestions.forEach((item, idx) => {
+        if (normalizeText(userAnswers[idx]) === normalizeText(item.answer)) {
+          correctCount++;
+        }
+      });
+
+      const pct = Math.round((correctCount / ITEMS_PER_BLOCK) * 100);
+      const banner = document.getElementById("results-banner");
+      const badge = document.getElementById("score-badge");
+      const fraction = document.getElementById("score-fraction");
+      const percent = document.getElementById("score-percent");
+      const title = document.getElementById("results-title");
+      const feedback = document.getElementById("results-feedback");
+
+      fraction.textContent = `${correctCount}/${ITEMS_PER_BLOCK}`;
+      percent.textContent = `${pct}%`;
+      banner.classList.remove("hidden");
+
+      if (correctCount === ITEMS_PER_BLOCK) {
+        banner.className = "mb-4 rounded-2xl p-4 border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100";
+        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-emerald-600";
+        title.textContent = "¡Dominio total del bloque!";
+        feedback.textContent = "Completaste las 14 palabras correctamente.";
+      } else if (correctCount >= 10) {
+        banner.className = "mb-4 rounded-2xl p-4 border border-amber-500 bg-amber-50 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100";
+        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-amber-500";
+        title.textContent = "¡Muy buen avance!";
+        feedback.textContent = "Revisa las respuestas marcadas en rojo para afinar los conceptos faltantes.";
+      } else {
+        banner.className = "mb-4 rounded-2xl p-4 border border-rose-500 bg-rose-50 dark:bg-rose-950/35 text-rose-950 dark:text-rose-100";
+        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-rose-600";
+        title.textContent = "Sigue practicando este bloque";
+        feedback.textContent = "Observa la palabra correcta debajo de cada oración y vuelve a intentarlo.";
+      }
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      buildRandomDecks();
+      switchRound(0);
+    });
+  </script>
+</body>
+</html>
