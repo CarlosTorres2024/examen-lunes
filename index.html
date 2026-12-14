@@ -2,45 +2,152 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
-  <title>Banco de Palabras — Formación de Emprendedores (UTESA)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banco de Palabras - Formación de Emprendedores</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#10b981',
+              hover: '#059669',
+              darkBg: '#0b0d0e',
+              darkCard: '#121517',
+              darkInner: '#171b1e',
+              darkBorder: '#23282c',
+            }
           }
         }
       }
-    }
+    };
   </script>
   <style>
-    * {
-      box-sizing: border-box;
+    /* Estilos personalizados para transiciones, barras de desplazamiento y ranuras interactivas */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.5);
+    }
+
+    /* Ranuras (espacios en blanco dentro de las oraciones) */
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 145px;
+      min-height: 32px;
+      padding: 2px 14px;
+      margin: 2px 4px;
+      border-radius: 9999px;
+      border: 1.5px dashed #3a4248;
+      background-color: rgba(255, 255, 255, 0.02);
+      color: #9ca3af;
+      font-weight: 600;
+      font-size: 0.9rem;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    html:not(.dark) .blank-slot {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+      color: #64748b;
+    }
+
+    .blank-slot:hover {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+
+    /* Ranura seleccionada actualmente para recibir toque */
+    .blank-slot.active-target {
+      border-color: #10b981;
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+
+    /* Ranura con palabra colocada (antes de verificar) */
+    .blank-slot.filled {
+      border-style: dashed;
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    html:not(.dark) .blank-slot.filled {
+      background-color: rgba(16, 185, 129, 0.14);
+      color: #047857;
+    }
+
+    /* Estado verificado: Correcto */
+    .blank-slot.correct {
+      border-style: dashed;
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      cursor: default;
+    }
+
+    html:not(.dark) .blank-slot.correct {
+      background-color: #d1fae5;
+      color: #065f46;
+      border-color: #059669;
+    }
+
+    /* Estado verificado: Incorrecto */
+    .blank-slot.incorrect {
+      border-style: dashed;
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    html:not(.dark) .blank-slot.incorrect {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border-color: #dc2626;
+    }
+
+    /* Chips del banco de palabras */
+    .word-chip {
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .word-chip {
-      user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
     .word-chip:not(.used):hover {
+      border-color: #10b981;
       transform: translateY(-1px);
     }
 
@@ -48,1014 +155,1198 @@
       transform: scale(0.97);
     }
 
-    .blank-slot {
-      touch-action: manipulation;
-      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    .word-chip.used {
+      opacity: 0.34;
+      text-decoration: line-through;
+      pointer-events: none;
+      cursor: default;
     }
 
+    /* Resaltado al arrastrar sobre una ranura */
     .blank-slot.drag-over {
-      border-color: #10b981 !important;
-      background-color: rgba(16, 185, 129, 0.2) !important;
-    }
-
-    @media (max-width: 1023px) {
-      #word-bank-container.compact-strip {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding-bottom: 6px;
-      }
-      #word-bank-container.compact-strip .word-chip {
-        flex-shrink: 0;
-      }
-    }
-
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
+      border-color: #10b981;
+      border-style: solid;
+      background-color: rgba(16, 185, 129, 0.22);
+      transform: scale(1.03);
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col pb-24 lg:pb-8">
+<body class="bg-[#0b0d0e] text-gray-100 dark:bg-[#0b0d0e] dark:text-gray-100 min-h-screen flex flex-col">
 
-  <!-- Barra Superior Adaptativa -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
-    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xs sm:text-sm shrink-0 shadow-sm">
+  <!-- Barra Superior Fija -->
+  <header class="sticky top-0 z-30 bg-[#0b0d0e]/95 dark:bg-[#0b0d0e]/95 backdrop-blur-md border-b border-[#10b981] transition-colors duration-200" id="mainHeader">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo y Título -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#10b981] text-[#062419] font-extrabold text-base flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
           UT
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white dark:text-white" id="headerTitle">
             Banco de Palabras
           </h1>
-          <p id="round-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 leading-tight truncate">
-            Bloque 1 de 4 • 14 palabras únicas
+          <p class="text-xs text-gray-400" id="headerSubtitle">
+            Bloque 1 de 7 • 10 palabras únicas
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <nav aria-label="Bloques de estudio" class="flex items-center bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-zinc-800">
-          <button id="btn-round-1" onclick="switchRound(0)" class="round-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all">B1</button>
-          <button id="btn-round-2" onclick="switchRound(1)" class="round-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all">B2</button>
-          <button id="btn-round-3" onclick="switchRound(2)" class="round-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all">B3</button>
-          <button id="btn-round-4" onclick="switchRound(3)" class="round-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all">B4</button>
-          <button id="btn-round-5" onclick="switchRound(4)" class="round-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all">B5</button>
+      <!-- Controles de Bloques y Tema -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Contenedor de botones B1..B8 -->
+        <nav aria-label="Selector de bloques" id="blockTabs" class="flex items-center bg-[#121517] border border-[#23282c] p-1 rounded-xl gap-1 overflow-x-auto max-w-[76vw] sm:max-w-none">
+          <!-- Generado dinámicamente por JS -->
         </nav>
 
-        <button id="theme-toggle" onclick="toggleDarkMode()" title="Cambiar tema" aria-label="Cambiar tema"
-          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-800 transition-colors">
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        <!-- Botón de cambio de tema Claro/Oscuro -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          title="Cambiar tema claro/oscuro"
+          aria-label="Cambiar tema claro/oscuro"
+          class="w-9 h-9 rounded-xl bg-[#121517] border border-[#23282c] hover:border-[#10b981] flex items-center justify-center text-gray-300 hover:text-emerald-400 transition-colors shrink-0"
+        >
+          <!-- Icono Sol (visible en modo oscuro) -->
+          <svg id="sunIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          <!-- Icono Luna (visible en modo claro) -->
+          <svg id="moonIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
       </div>
-    </div>
 
-    <div class="w-full h-1 bg-slate-200 dark:bg-zinc-800">
-      <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
     </div>
   </header>
 
-  <!-- Contenido Principal Adaptable (Móvil 1 Columna / PC 12 Columnas) -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
 
-    <!-- Panel de Resultados -->
-    <section id="results-banner" class="hidden mb-5 rounded-2xl p-4 sm:p-5 border transition-all">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div id="score-badge" class="w-13 h-13 sm:w-14 sm:h-14 p-2.5 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0">
-            <span id="score-fraction" class="text-base sm:text-lg leading-none">14/14</span>
-            <span id="score-percent" class="text-[10px] sm:text-[11px] font-semibold opacity-90 mt-1">100%</span>
+    <!-- Subtítulo temático del bloque actual -->
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#10b981]"></span>
+        <h2 id="blockTopicTitle" class="text-sm sm:text-base font-semibold text-gray-200">
+          Bloque 1: Propiedad Intelectual y Áreas de Protección
+        </h2>
+      </div>
+      <p class="text-xs text-gray-400">
+        Toca una palabra del banco o arrástrala hacia el espacio en blanco.
+      </p>
+    </div>
+
+    <!-- Banner de Resultados (Oculto hasta verificar respuestas) -->
+    <section
+      id="resultsBanner"
+      class="hidden mb-6 rounded-2xl border p-4 sm:p-5 transition-all duration-300"
+      aria-live="polite"
+    >
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <!-- Insignia de puntuación -->
+          <div
+            id="scoreBadge"
+            class="px-3.5 py-2 rounded-xl font-bold text-center shrink-0 min-w-[68px]"
+          >
+            <div id="scoreFraction" class="text-base sm:text-lg leading-none font-extrabold">0/10</div>
+            <div id="scorePercent" class="text-[11px] mt-1 font-semibold opacity-90">0%</div>
           </div>
+
+          <!-- Mensaje de retroalimentación -->
           <div>
-            <h2 id="results-title" class="text-sm sm:text-base font-bold">¡Excelente resultado!</h2>
-            <p id="results-feedback" class="text-xs sm:text-sm opacity-90 mt-0.5"></p>
+            <h3 id="resultHeading" class="text-base sm:text-lg font-bold">
+              Sigue practicando este bloque
+            </h3>
+            <p id="resultSubtext" class="text-xs sm:text-sm opacity-85 mt-0.5">
+              Observa la palabra correcta debajo de cada oración y vuelve a intentarlo.
+            </p>
           </div>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button onclick="resetCurrentRound()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 border border-slate-300 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors">
+
+        <!-- Botones de acción en el banner -->
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            onclick="resetCurrentBlock()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#171b1e] border-[#2a3036] text-gray-200 hover:border-gray-500"
+            id="bannerResetBtn"
+          >
             Reiniciar
           </button>
-          <button onclick="nextRound()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+          <button
+            type="button"
+            onclick="goToNextBlock()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#10b981] hover:bg-[#059669] text-[#052016] transition-colors shadow-sm"
+          >
             Siguiente bloque
           </button>
         </div>
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-start">
+    <!-- Cuadrícula Principal de Dos Columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
-      <!-- BANCO DE PALABRAS -->
-      <aside class="lg:col-span-5 sticky top-[58px] lg:top-20 z-20 order-1 lg:order-2 w-full">
-        <div class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-md lg:shadow-sm p-3.5 sm:p-5">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
-                Banco de Palabras
+      <!-- Columna Izquierda: Lista de Oraciones / Preguntas -->
+      <div id="questionsContainer" class="lg:col-span-7 space-y-3.5 order-2 lg:order-1">
+        <!-- Tarjetas de preguntas generadas dinámicamente -->
+      </div>
+
+      <!-- Columna Derecha: Banco de Palabras (Sticky en PC, accesible arriba en móvil) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 order-1 lg:order-2">
+        <div
+          id="wordBankCard"
+          class="rounded-2xl bg-[#121517] border border-[#23282c] p-4 sm:p-5 shadow-xl transition-colors"
+        >
+          <!-- Cabecera del Banco de Palabras -->
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-[#10b981]">
+                BANCO DE PALABRAS
               </span>
-              <span id="progress-label" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 shrink-0">
-                0/14
+              <span
+                id="bankCounterPill"
+                class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1b2024] text-gray-300 border border-[#2a3137]"
+              >
+                10/10
               </span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btn-toggle-bank" onclick="toggleMobileBank()"
-                class="lg:hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
-                Fila
-              </button>
-              <button onclick="shuffleAllMix()" title="Mezclar bloques y palabras"
-                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/80 dark:hover:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors">
-                Mix
-              </button>
-            </div>
+
+            <button
+              type="button"
+              id="mixBtn"
+              onclick="shuffleAvailableChips()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#132a22] text-[#10b981] border border-[#10b981]/30 hover:bg-[#10b981]/20 transition-colors"
+            >
+              Mix
+            </button>
           </div>
 
-          <div id="selection-indicator" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-xs text-amber-950 dark:text-amber-200 flex items-center justify-between gap-2">
-            <span class="truncate">Toca un espacio para: <strong id="selected-word-name"></strong></span>
-            <button onclick="clearSelectedWord()" class="font-bold underline shrink-0">Quitar</button>
+          <!-- Nube de Palabras (Chips) -->
+          <div id="wordChipsContainer" class="flex flex-wrap gap-2 mb-5">
+            <!-- Chips generados dinámicamente -->
           </div>
 
-          <div id="word-bank-container" class="flex flex-wrap gap-2 max-h-[25vh] sm:max-h-[30vh] lg:max-h-[58vh] overflow-y-auto pr-1 transition-all"></div>
-
-          <!-- Botones de Acción en PC -->
-          <div class="hidden lg:flex mt-5 pt-4 border-t border-slate-200 dark:border-zinc-800 items-center gap-2.5">
-            <button onclick="verifyAnswers()"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+          <!-- Botones Inferiores de Acción -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#23282c]" id="bankFooterActions">
+            <button
+              type="button"
+              id="verifyBtn"
+              onclick="verifyAnswers()"
+              class="flex-1 py-3 px-4 rounded-xl bg-[#10b981] hover:bg-[#059669] active:scale-[0.99] text-[#052016] font-bold text-sm transition-all shadow-md shadow-emerald-500/15"
+            >
               Verificar Respuestas
             </button>
-            <button onclick="resetCurrentRound()"
-              class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 font-semibold text-sm transition-colors">
-              Reiniciar
-            </button>
-            <button onclick="nextRound()"
-              class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-zinc-700 font-semibold text-sm transition-colors">
-              Sig.
-            </button>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="resetCurrentBlock()"
+                class="flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-[#181c20] hover:bg-[#22272c] border border-[#2a3036] text-gray-200 font-semibold text-xs sm:text-sm transition-colors"
+                id="sidebarResetBtn"
+              >
+                Reiniciar
+              </button>
+              <button
+                type="button"
+                onclick="goToNextBlock()"
+                class="flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-[#181c20] hover:bg-[#22272c] border border-[#2a3036] text-gray-200 font-semibold text-xs sm:text-sm transition-colors"
+                id="sidebarNextBtn"
+              >
+                Sig.
+              </button>
+            </div>
           </div>
         </div>
       </aside>
 
-      <!-- LISTA DE 14 ORACIONES -->
-      <section class="lg:col-span-7 order-2 lg:order-1 space-y-3 w-full" id="questions-container"></section>
-
     </div>
   </main>
 
-  <!-- Barra Inferior Fija para Móvil y Tablet -->
-  <div class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 px-3 py-2.5">
-    <div class="w-full max-w-3xl mx-auto flex items-center gap-2">
-      <button onclick="verifyAnswers()"
-        class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs shadow-sm">
-        Verificar Respuestas
-      </button>
-      <button onclick="resetCurrentRound()"
-        class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-800 font-semibold text-xs">
-        Reiniciar
-      </button>
-      <button onclick="nextRound()"
-        class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold text-xs">
-        Sig.
-      </button>
-    </div>
-  </div>
+  <!-- Pie de página discreto -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-gray-500 border-t border-[#1b2023]/60 mt-8">
+    Guía de Estudio para Examen Final • Formación de Emprendedores (Basado íntegramente en el documento PDF)
+  </footer>
 
-  <!-- Notificación Toast -->
-  <div id="toast-notification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 transform -translate-y-6 opacity-0 pointer-events-none transition-all duration-200 bg-zinc-900 text-white border border-zinc-700 px-4 py-2 rounded-xl shadow-lg text-xs font-medium whitespace-nowrap">
-    <span id="toast-message"></span>
+  <!-- Toast / Notificación no intrusiva -->
+  <div
+    id="toastNotification"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#171b1e] border border-[#10b981]/50 text-gray-100 text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"
+  >
+    Mensaje
   </div>
 
   <script>
     /**
-     * BANCO EXCLUSIVO BASADO EN "examen2emprendedores_5.pdf" (6 páginas)
-     * 5 bloques x 14 palabras = 70 conceptos únicos sin repetir entre bloques.
-     * BLOQUE 5 (índice 4): Agrupa en un solo bloque toda la ley, entidades institucionales
-     * y requisitos/cumplimientos legales presentes en el documento.
+     * BASE DE DATOS DE CONTENIDO (8 BLOQUES x 8 ÍTEMS = 64 PREGUNTAS)
+     * Respuestas exactas y sin ambigüedades basadas en el PDF y las especificaciones solicitadas.
      */
-    const GENERAL_ITEMS = [
-      // --- PARTE I: PROPIEDAD INTELECTUAL Y REGISTRO DE MARCA ---
+    const STUDY_BLOCKS = [
       {
-        id: "p1_1",
-        answer: "Propiedad Intelectual",
-        before: "La ",
-        after: " es el conjunto de derechos legales que protegen las creaciones de la mente humana para reconocer el trabajo creativo y otorgar control sobre su uso."
+        id: 1,
+        code: "B1",
+        title: "Bloque 1: Propiedad Intelectual y Áreas de Protección",
+        items: [
+          {
+            id: "b1_1",
+            before: "Es el conjunto de derechos legales que protegen las creaciones de la mente humana:",
+            answer: "Propiedad Intelectual (PI)",
+            after: "."
+          },
+          {
+            id: "b1_2",
+            before: "En República Dominicana, la institución encargada de tramitar el Derecho de Autor y Derechos Conexos es la",
+            answer: "ONDA",
+            after: "."
+          },
+          {
+            id: "b1_3",
+            before: "Comprende las marcas, patentes, diseños industriales y nombres comerciales:",
+            answer: "Propiedad Industrial",
+            after: "."
+          },
+          {
+            id: "b1_4",
+            before: "En República Dominicana, la protección de la propiedad industrial corresponde a la",
+            answer: "ONAPI",
+            after: "."
+          },
+          {
+            id: "b1_5",
+            before: "Protegen información confidencial con valor empresarial o comercial, como fórmulas, recetas o procesos internos:",
+            answer: "Secretos Comerciales",
+            after: "."
+          },
+          {
+            id: "b1_6",
+            before: "La protección de los secretos comerciales se logra mediante el mantenimiento de la confidencialidad y la aplicación de",
+            answer: "medidas razonables para evitar su divulgación",
+            after: "."
+          },
+          {
+            id: "b1_7",
+            before: "El Derecho de Autor protege obras originales como libros, escritos, canciones, fotografías, pinturas, dibujos, películas y",
+            answer: "programas de computadora (software)",
+            after: "."
+          },
+          {
+            id: "b1_8",
+            before: "En el Derecho de Autor, la protección nace automáticamente con la creación de la obra y el registro sirve como",
+            answer: "prueba legal de autoría",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_2",
-        answer: "Derecho de Autor y Derechos Conexos",
-        before: "El ",
-        after: " protege obras originales como libros, canciones, composiciones musicales, fotografías, pinturas, películas y software, naciendo su protección con la creación."
+        id: 2,
+        code: "B2",
+        title: "Bloque 2: Marcas, Clasificación de Niza y Trámite ONAPI",
+        items: [
+          {
+            id: "b2_1",
+            before: "Es todo signo visible capaz de distinguir los productos o servicios de una persona o empresa frente a los de otras en el mercado:",
+            answer: "marca",
+            after: "."
+          },
+          {
+            id: "b2_2",
+            before: "Sistema internacional compuesto por 45 clases utilizado para ordenar productos y servicios al registrar una marca:",
+            answer: "Clasificación de Niza",
+            after: "."
+          },
+          {
+            id: "b2_3",
+            before: "En la Clasificación de Niza, las clases 1 a 34 corresponden a",
+            answer: "productos",
+            after: "."
+          },
+          {
+            id: "b2_4",
+            before: "En la Clasificación de Niza, las clases 35 a 45 corresponden a",
+            answer: "servicios",
+            after: "."
+          },
+          {
+            id: "b2_5",
+            before: "Plataforma electrónica de ONAPI mediante la cual se brinda orientación y gestionan solicitudes en línea:",
+            answer: "E-SERPI",
+            after: "."
+          },
+          {
+            id: "b2_6",
+            before: "Requisito de solicitud ante ONAPI cuando la marca incluye elementos gráficos:",
+            answer: "reproducciones del diseño",
+            after: "."
+          },
+          {
+            id: "b2_7",
+            before: "Requisito de solicitud ante ONAPI cuando se actúa mediante representante:",
+            answer: "poder de representación",
+            after: "."
+          },
+          {
+            id: "b2_8",
+            before: "Paso del procedimiento general ante ONAPI en el que se consulta si existe otra marca igual o similar que pueda generar confusión en el mercado:",
+            answer: "búsqueda de antecedentes",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_3",
-        answer: "Propiedad Industrial",
-        before: "La ",
-        after: " comprende marcas, patentes, diseños industriales y nombres comerciales, obteniéndose su protección mediante solicitud, evaluación formal y de fondo y registro."
+        id: 3,
+        code: "B3",
+        title: "Bloque 3: Ejemplos en RD y Fundamentos del Liderazgo",
+        items: [
+          {
+            id: "b3_1",
+            before: "Ejemplos en República Dominicana de marcas comerciales registradas en el ámbito de ONAPI:",
+            answer: "Café Santo Domingo y Presidente",
+            after: "."
+          },
+          {
+            id: "b3_2",
+            before: "Ejemplos en República Dominicana protegidos mediante el derecho de autor en el ámbito de ONDA:",
+            answer: "una canción o un libro escrito por un autor dominicano",
+            after: "."
+          },
+          {
+            id: "b3_3",
+            before: "Autor que afirma que «el liderazgo es influencia, ni más ni menos»:",
+            answer: "John C. Maxwell",
+            after: "."
+          },
+          {
+            id: "b3_4",
+            before: "Autor que señala que el liderazgo implica movilizar recursos, motivaciones y valores compartidos entre líder y seguidores:",
+            answer: "James MacGregor Burns",
+            after: "."
+          },
+          {
+            id: "b3_5",
+            before: "Concepto popularizado por Daniel Goleman referido a reconocer y manejar las emociones propias y comprender las de los demás:",
+            answer: "inteligencia emocional",
+            after: "."
+          },
+          {
+            id: "b3_6",
+            before: "Autor que destaca buscar primero entender y luego ser entendido, y pensar en soluciones donde todos ganen:",
+            answer: "Stephen Covey",
+            after: "."
+          },
+          {
+            id: "b3_7",
+            before: "Característica de un buen líder que consiste en imaginar un futuro deseable y comunicarlo:",
+            answer: "Visión",
+            after: "."
+          },
+          {
+            id: "b3_8",
+            before: "Característica de un buen líder que consiste en la coherencia entre lo que se dice y lo que se hace:",
+            answer: "integridad",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_4",
-        answer: "Secretos Comerciales",
-        before: "Los ",
-        after: " protegen información confidencial con valor empresarial o comercial mediante confidencialidad y medidas razonables para evitar su divulgación."
+        id: 4,
+        code: "B4",
+        title: "Bloque 4: Estilos de Liderazgo y Jefe vs. Líder",
+        items: [
+          {
+            id: "b4_1",
+            before: "Estilo de liderazgo donde el líder toma las decisiones por sí solo y espera obediencia:",
+            answer: "autoritario",
+            after: "."
+          },
+          {
+            id: "b4_2",
+            before: "Estilo de liderazgo donde el líder consulta al grupo y fomenta la participación:",
+            answer: "democrático",
+            after: "."
+          },
+          {
+            id: "b4_3",
+            before: "Estilo de liderazgo donde el líder delega casi por completo y ofrece mínima orientación:",
+            answer: "liberal o laissez-faire",
+            after: "."
+          },
+          {
+            id: "b4_4",
+            before: "Estilo de liderazgo basado en un intercambio donde el líder fija metas claras y otorga recompensas o sanciones:",
+            answer: "transaccional",
+            after: "."
+          },
+          {
+            id: "b4_5",
+            before: "Estilo de liderazgo que inspira a ir más allá de sus intereses inmediatos y desarrollar su máximo potencial:",
+            answer: "transformacional",
+            after: "."
+          },
+          {
+            id: "b4_6",
+            before: "Estilo de liderazgo que adapta su forma de dirigir al nivel de madurez y competencia de sus colaboradores:",
+            answer: "situacional",
+            after: "."
+          },
+          {
+            id: "b4_7",
+            before: "Según Abraham Zaleznik y John P. Kotter, el jefe o gestión tiende a dar órdenes, buscar culpables, apoyarse en la obligación y decir:",
+            answer: "vayan",
+            after: "."
+          },
+          {
+            id: "b4_8",
+            before: "Según Abraham Zaleznik y John P. Kotter, el líder o liderazgo gestiona el cambio, da el ejemplo y dice:",
+            answer: "vamos",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_5",
-        answer: "marca",
-        before: "Una ",
-        after: " es todo signo visible capaz de distinguir los productos o servicios de una persona o empresa frente a los de otras en el mercado."
+        id: 5,
+        code: "B5",
+        title: "Bloque 5: Mentalidad Emprendedora, Ley y Creatividad/Innovación",
+        items: [
+          {
+            id: "b5_1",
+            before: "Estilo de liderazgo donde el líder es primero un servidor, cuya prioridad es el crecimiento y bienestar de quienes dirige:",
+            answer: "de servicio",
+            after: "."
+          },
+          {
+            id: "b5_2",
+            before: "Define al emprendedor como quien introduce nuevas combinaciones e innovaciones que renuevan la economía:",
+            answer: "Joseph Schumpeter",
+            after: "."
+          },
+          {
+            id: "b5_3",
+            before: "Sostiene que el emprendimiento es una práctica sistemática que puede aprenderse:",
+            answer: "Peter Drucker",
+            after: "."
+          },
+          {
+            id: "b5_4",
+            before: "Ley de la República Dominicana que reconoce y fomenta el emprendimiento como motor de crecimiento:",
+            answer: "Ley núm. 688-16",
+            after: "."
+          },
+          {
+            id: "b5_5",
+            before: "Ámbito de manifestación del emprendimiento en el que empleados proponen y desarrollan innovaciones dentro de la empresa donde trabajan:",
+            answer: "intraemprendimiento",
+            after: "."
+          },
+          {
+            id: "b5_6",
+            before: "Ámbito de manifestación del emprendimiento orientado a resolver problemas comunitarios:",
+            answer: "emprendimiento social",
+            after: "."
+          },
+          {
+            id: "b5_7",
+            before: "Tipo de innovación que introduce algo completamente nuevo que transforma el mercado, como los teléfonos inteligentes:",
+            answer: "innovación radical",
+            after: "."
+          },
+          {
+            id: "b5_8",
+            before: "Tipo de innovación que mejora algo que ya existe, como un colmado que incorpora pagos con tarjeta y pedidos por mensajería:",
+            answer: "innovación incremental",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_6",
-        answer: "Clasificación de Niza",
-        before: "La ",
-        after: " es un sistema internacional de 45 clases utilizado para ordenar productos y servicios al registrar una marca."
+        id: 6,
+        code: "B6",
+        title: "Bloque 6: Lean Startup, Oportunidades, Decisiones y Riesgos",
+        items: [
+          {
+            id: "b6_1",
+            before: "Propone construir versiones sencillas de un producto, medir la respuesta real de los clientes y aprender rápidamente:",
+            answer: "Método Lean Startup",
+            after: "."
+          },
+          {
+            id: "b6_2",
+            before: "Autores del Método Lean Startup:",
+            answer: "Eric Ries",
+            after: "."
+          },
+          {
+            id: "b6_3",
+            before: "Herramienta mencionada en el PDF para evaluar oportunidades y modelo de negocio junto a Alexander Osterwalder e Yves Pigneur:",
+            answer: "Lienzo de Modelo de Negocio",
+            after: "."
+          },
+          {
+            id: "b6_4",
+            before: "Demuestra que las decisiones rápidas e intuitivas son propensas a sesgos cognitivos:",
+            answer: "Daniel Kahneman",
+            after: "."
+          },
+          {
+            id: "b6_5",
+            before: "En República Dominicana, entre los riesgos legales y administrativos se encuentra cumplir con",
+            answer: "el registro mercantil y la inscripción tributaria",
+            after: "."
+          },
+          {
+            id: "b6_6",
+            before: "Principio en el que los emprendedores con experiencia gestionan el miedo al fracaso preguntándose cuánto están dispuestos a perder sin comprometer su estabilidad:",
+            answer: "Principio de la pérdida asumible",
+            after: "."
+          },
+          {
+            id: "b6_7",
+            before: "Autor del Principio de la pérdida asumible:",
+            answer: "Saras Sarasvathy",
+            after: "."
+          },
+          {
+            id: "b6_8",
+            before: "Autores que centran el estudio del emprendimiento en cómo se descubren, evalúan y aprovechan las oportunidades:",
+            answer: "Scott Shane y Sankaran Venkataraman",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_7",
-        answer: "clases 1 a 34 y 35 a 45",
-        before: "En la Clasificación de Niza, las ",
-        after: " corresponden respectivamente a productos y a servicios."
+        id: 7,
+        code: "B7",
+        title: "Bloque 7: Propósito, Equipos, Comunicación y Mentalidad de Crecimiento",
+        items: [
+          {
+            id: "b7_1",
+            before: "Explica que los líderes que inspiran comienzan comunicando el porqué (propósito) antes del qué y el cómo:",
+            answer: "Simon Sinek",
+            after: "."
+          },
+          {
+            id: "b7_2",
+            before: "Autor que señala que los equipos fracasan por cinco disfunciones: falta de confianza, temor al conflicto necesario, falta de compromiso real, evitación de responsabilidades y desatención a los resultados colectivos:",
+            answer: "Patrick Lencioni",
+            after: "."
+          },
+          {
+            id: "b7_3",
+            before: "Psicóloga que distingue entre mentalidad fija y mentalidad de crecimiento:",
+            answer: "Carol Dweck",
+            after: "."
+          },
+          {
+            id: "b7_4",
+            before: "Tipo de mentalidad según Carol Dweck donde se cree que la inteligencia y el talento son rasgos estáticos que no pueden cambiar:",
+            answer: "Mentalidad fija",
+            after: "."
+          },
+          {
+            id: "b7_5",
+            before: "Tipo de mentalidad según Carol Dweck donde las habilidades pueden desarrollarse mediante esfuerzo, práctica y buenas estrategias:",
+            answer: "Mentalidad de crecimiento",
+            after: "."
+          },
+          {
+            id: "b7_6",
+            before: "Autora que señala que la creatividad depende del conocimiento, las habilidades de pensamiento creativo y la motivación interna:",
+            answer: "Teresa Amabile",
+            after: "."
+          },
+          {
+            id: "b7_7",
+            before: "Autor que destaca el estado de alerta frente a cambios tecnológicos, sociales, legales o económicos al identificar oportunidades:",
+            answer: "Israel Kirzner",
+            after: "."
+          },
+          {
+            id: "b7_8",
+            before: "En la mentalidad de crecimiento, se modifica el diálogo interno sustituyendo «no sirvo para esto» por:",
+            answer: "todavía no domino esto, pero puedo aprender",
+            after: "."
+          }
+        ]
       },
       {
-        id: "p1_8",
-        answer: "búsqueda de antecedentes",
-        before: "En el procedimiento ante ONAPI, tras elegir el nombre o logotipo se realiza una ",
-        after: " para verificar si existe otra marca igual o similar que genere confusión."
-      },
-      {
-        id: "p1_9",
-        answer: "publicación y posibles oposiciones",
-        before: "Luego de la evaluación de forma y fondo ante ONAPI, sigue la etapa de ",
-        after: " para que terceros presenten objeciones si consideran afectados sus derechos."
-      },
-      {
-        id: "p1_10",
-        answer: "Café Santo Domingo y Presidente",
-        before: "En el ámbito de las marcas comerciales en República Dominicana, ",
-        after: " son ejemplos de marcas registradas que identifican productos en el mercado."
-      },
-      {
-        id: "p1_11",
-        answer: "canción o libro de autor dominicano",
-        before: "Como ejemplo aplicado de derecho de autor en República Dominicana, una ",
-        after: " se protege automáticamente desde su creación."
-      },
-
-      // --- PARTE II: FUNDAMENTOS DEL LIDERAZGO Y ESTILOS ---
-      {
-        id: "p2_1",
-        answer: "liderazgo",
-        before: "El ",
-        after: " es un proceso de influencia sobre un grupo para trabajar juntos hacia una visión o metas comunes, sustentado en el respeto y la confianza."
-      },
-      {
-        id: "p2_2",
-        answer: "John C. Maxwell",
-        before: "El autor que afirma que «el liderazgo es influencia, ni más ni menos» es ",
-        after: "."
-      },
-      {
-        id: "p2_3",
-        answer: "James MacGregor Burns",
-        before: "El autor que señala que el liderazgo implica movilizar recursos, motivaciones y valores compartidos entre líder y seguidores es ",
-        after: "."
-      },
-      {
-        id: "p2_4",
-        answer: "visión e integridad",
-        before: "Entre las características de un buen líder figuran imaginar un futuro deseable y comunicarlo y la coherencia entre lo que se dice y hace, llamadas ",
-        after: "."
-      },
-      {
-        id: "p2_5",
-        answer: "Daniel Goleman",
-        before: "La inteligencia emocional, referida a reconocer y manejar las emociones propias y comprender las de los demás, fue popularizada por ",
-        after: "."
-      },
-      {
-        id: "p2_6",
-        answer: "Stephen Covey",
-        before: "El enfoque de buscar primero entender y luego ser entendido y pensar en soluciones donde todos ganen es destacado por ",
-        after: "."
-      },
-      {
-        id: "p2_7",
-        answer: "estilo autoritario",
-        before: "El ",
-        after: " implica que el líder toma decisiones por sí solo y espera obediencia, siendo útil en emergencias pero limitando la creatividad a largo plazo."
-      },
-      {
-        id: "p2_8",
-        answer: "estilo democrático",
-        before: "El ",
-        after: " consiste en que el líder consulta al grupo y fomenta la participación, elevando el compromiso y la calidad de las decisiones."
-      },
-      {
-        id: "p2_9",
-        answer: "estilo liberal o laissez-faire",
-        before: "El ",
-        after: " delega casi por completo y ofrece mínima orientación, funcionando en equipos muy experimentados pero provocando desorden sin dirección."
-      },
-      {
-        id: "p2_10",
-        answer: "liderazgo transaccional",
-        before: "El ",
-        after: " se basa en un intercambio donde el líder fija metas claras y otorga recompensas o sanciones según el cumplimiento."
-      },
-      {
-        id: "p2_11",
-        answer: "liderazgo transformacional",
-        before: "El ",
-        after: " inspira a las personas a ir más allá de sus intereses inmediatos, identificarse con una visión, crear y desarrollar su potencial."
-      },
-      {
-        id: "p2_12",
-        answer: "liderazgo situacional",
-        before: "El ",
-        after: " sostiene que no existe un estilo único superior y adapta la dirección al nivel de madurez y competencia de los colaboradores."
-      },
-      {
-        id: "p2_13",
-        answer: "Robert K. Greenleaf",
-        before: "El liderazgo de servicio, cuya prioridad es el crecimiento y el bienestar de las personas dirigidas, fue planteado por ",
-        after: "."
-      },
-      {
-        id: "p2_14",
-        answer: "jefe y líder",
-        before: "La comparación de Abraham Zaleznik y John P. Kotter distingue entre el ",
-        after: ", donde el primero administra la complejidad y dice «vayan» y el segundo gestiona el cambio y dice «vamos»."
-      },
-
-      // --- PARTE II: MENTALIDAD EMPRENDEDORA, INNOVACIÓN, DECISIONES Y CRECIMIENTO ---
-      {
-        id: "p2_15",
-        answer: "mentalidad emprendedora",
-        before: "La ",
-        after: " es el conjunto de actitudes, creencias y formas de pensar que impulsan a detectar oportunidades, tomar iniciativa y crear valor."
-      },
-      {
-        id: "p2_16",
-        answer: "Joseph Schumpeter",
-        before: "El autor que define al emprendedor como quien introduce nuevas combinaciones e innovaciones que renuevan la economía es ",
-        after: "."
-      },
-      {
-        id: "p2_17",
-        answer: "Peter Drucker",
-        before: "El autor que sostiene que el emprendimiento es una práctica sistemática que puede aprenderse es ",
-        after: "."
-      },
-      {
-        id: "p2_18",
-        answer: "intraemprendimiento y emprendimiento social",
-        before: "Además de crear negocios propios, los ámbitos de manifestación emprendedora incluyen el ",
-        after: "."
-      },
-      {
-        id: "p2_19",
-        answer: "Teresa Amabile",
-        before: "La autora que señala que la creatividad depende del conocimiento, las habilidades de pensamiento creativo y la motivación interna es ",
-        after: "."
-      },
-      {
-        id: "p2_20",
-        answer: "innovación radical",
-        before: "La ",
-        after: " introduce algo completamente nuevo que transforma el mercado, como los teléfonos inteligentes."
-      },
-      {
-        id: "p2_21",
-        answer: "innovación incremental",
-        before: "La ",
-        after: " mejora algo que ya existe, como un colmado que incorpora pagos con tarjeta y pedidos por mensajería."
-      },
-      {
-        id: "p2_22",
-        answer: "método Lean Startup",
-        before: "El ",
-        after: " de Eric Ries propone construir versiones sencillas, medir la respuesta real de los clientes y aprender rápido antes de grandes inversiones."
-      },
-      {
-        id: "p2_23",
-        answer: "Israel Kirzner",
-        before: "Junto a Scott Shane y Sankaran Venkataraman, ",
-        after: " destaca el estado de alerta frente a cambios tecnológicos, sociales, legales o económicos para identificar oportunidades."
-      },
-      {
-        id: "p2_24",
-        answer: "Lienzo de Modelo de Negocio",
-        before: "Antes de emprender se evalúa demanda, recursos, competencia y sostenibilidad utilizando herramientas como el ",
-        after: " de Alexander Osterwalder e Yves Pigneur."
-      },
-      {
-        id: "p2_25",
-        answer: "Daniel Kahneman",
-        before: "El autor que demuestra que las decisiones rápidas e intuitivas son propensas a sesgos cognitivos es ",
-        after: "."
-      },
-      {
-        id: "p2_26",
-        answer: "principio de la pérdida asumible",
-        before: "A través del ",
-        after: ", Saras Sarasvathy explica que los emprendedores con experiencia evalúan cuánto están dispuestos a perder sin comprometer su estabilidad."
-      },
-      {
-        id: "p2_27",
-        answer: "Simon Sinek",
-        before: "El planteamiento de que los líderes que inspiran comienzan comunicando el porqué antes del qué y el cómo pertenece a ",
-        after: "."
-      },
-      {
-        id: "p2_28",
-        answer: "Patrick Lencioni",
-        before: "Las cinco disfunciones de equipo (falta de confianza, temor al conflicto necesario, falta de compromiso real, evitación de responsabilidades y desatención a resultados colectivos) pertenecen a ",
-        after: "."
-      },
-      {
-        id: "p2_29",
-        answer: "motivación externa e interna",
-        before: "En el trabajo en equipo, el liderazgo combina la ",
-        after: " (salario, bonos y reconocimientos con propósito, participación y satisfacción laboral)."
-      },
-      {
-        id: "p2_30",
-        answer: "comunicación efectiva",
-        before: "La ",
-        after: " debe ser clara, oportuna, respetuosa, de doble vía con escucha activa y coherente con la comunicación no verbal."
-      },
-      {
-        id: "p2_31",
-        answer: "Carol Dweck",
-        before: "La distinción entre mentalidad fija y mentalidad de crecimiento como punto de encuentro entre liderazgo y emprendimiento corresponde a ",
-        after: "."
-      },
-      {
-        id: "p2_32",
-        answer: "mentalidad fija y de crecimiento",
-        before: "Carol Dweck contrasta la ",
-        after: ", donde la primera ve el talento como estático y la segunda sostiene que las habilidades se desarrollan con esfuerzo, práctica y buenas estrategias."
-      },
-      {
-        id: "p2_33",
-        answer: "metas claras",
-        before: "Como herramienta para alcanzar objetivos, el liderazgo define ",
-        after: " (específicas, medibles, alcanzables, relevantes y con plazo definido), da seguimiento y comunica el propósito."
-      },
-      {
-        id: "p2_34",
-        answer: "diálogo interno",
-        before: "Quien cultiva la mentalidad de crecimiento modifica su ",
-        after: ", sustituyendo «no sirvo para esto» por «todavía no domino esto, pero puedo aprender»."
-      },
-      {
-        id: "p2_35",
-        answer: "riesgos financieros, de mercado y personales",
-        before: "Junto a los riesgos legales y administrativos, el documento enumera los ",
-        after: " del emprendimiento."
-      },
-      {
-        id: "p2_36",
-        answer: "identificar el problema y revisar resultados",
-        before: "El proceso ordenado de toma de decisiones abarca siete pasos, desde ",
-        after: " tras poner en práctica la opción elegida."
-      },
-      {
-        id: "p2_37",
-        answer: "quejas frecuentes",
-        before: "Al evaluar oportunidades, el documento señala que las ",
-        after: " suelen revelar necesidades o problemas por resolver."
-      },
-      {
-        id: "p2_38",
-        answer: "experimentar a pequeña escala",
-        before: "El líder transformacional fomenta un ambiente seguro donde se permite ",
-        after: ", se tratan los errores como aprendizaje y se anticipan los cambios del entorno."
-      },
-      {
-        id: "p2_39",
-        answer: "reducir la rotación de personal",
-        before: "Entre la importancia del liderazgo en la empresa destaca orientar el esfuerzo colectivo, mejorar el clima laboral y ",
-        after: "."
-      },
-      {
-        id: "p2_40",
-        answer: "delegar con seguimiento",
-        before: "Entre las habilidades esenciales del líder figura ",
-        after: ", confiando tareas según capacidades y aportando recursos."
-      },
-      {
-        id: "p2_41",
-        answer: "autonomía personal y desarrollo social",
-        before: "Además de generar empleos e impulsar la innovación, el pensamiento emprendedor fortalece la ",
-        after: "."
-      },
-      {
-        id: "p2_42",
-        answer: "iniciativa y tolerancia a la incertidumbre",
-        before: "Entre las características de la persona emprendedora destacan la perseverancia ante tropiezos, la ",
-        after: " y el trabajo colaborativo."
+        id: 8,
+        code: "B8",
+        title: "Bloque 8: Repaso Integral del PDF para Examen Final",
+        items: [
+          {
+            id: "b8_1",
+            before: "Riesgo del emprendimiento que incluye pérdida de capital, endeudamiento y mezclar finanzas personales con las del negocio:",
+            answer: "Riesgos financieros",
+            after: "."
+          },
+          {
+            id: "b8_2",
+            before: "Riesgo del emprendimiento relacionado con cambios de preferencias o aparición de nuevos competidores:",
+            answer: "Riesgos de mercado",
+            after: "."
+          },
+          {
+            id: "b8_3",
+            before: "Tipo de motivación en el trabajo en equipo que incluye el salario, los bonos y los reconocimientos:",
+            answer: "motivación externa",
+            after: "."
+          },
+          {
+            id: "b8_4",
+            before: "Tipo de motivación en el trabajo en equipo que comprende el propósito, la participación y la satisfacción laboral:",
+            answer: "motivación interna",
+            after: "."
+          },
+          {
+            id: "b8_5",
+            before: "Componente de la comunicación efectiva que abarca gestos, tono de voz y puntualidad:",
+            answer: "comunicación no verbal",
+            after: "."
+          },
+          {
+            id: "b8_6",
+            before: "Primer paso del proceso ordenado de toma de decisiones:",
+            answer: "Identificar el problema",
+            after: "."
+          },
+          {
+            id: "b8_7",
+            before: "Séptimo paso del proceso ordenado de toma de decisiones:",
+            answer: "Revisar los resultados",
+            after: "."
+          },
+          {
+            id: "b8_8",
+            before: "Cualidad del líder que consiste en confiar tareas según capacidades, aportar recursos y dar seguimiento:",
+            answer: "capacidad de delegar",
+            after: "."
+          }
+        ]
       }
     ];
 
     /**
-     * BLOQUE 5 EXCLUSIVO (14 ÍTEMS):
-     * Agrupa en un solo bloque toda la ley, entidades institucionales y requisitos/cumplimientos legales
-     * presentes en "examen2emprendedores_5.pdf".
+     * ESTADO DE LA APLICACIÓN
      */
-    const LEGAL_BLOCK = [
-      {
-        id: "leg_1",
-        answer: "Ley núm. 688-16",
-        before: "En la República Dominicana, la ",
-        after: " reconoce y fomenta el emprendimiento como motor de crecimiento."
-      },
-      {
-        id: "leg_2",
-        answer: "ONAPI",
-        before: "En la República Dominicana, la ",
-        after: " registra nombres comerciales, marcas de productos y servicios, logotipos, patentes de invención y diseños industriales."
-      },
-      {
-        id: "leg_3",
-        answer: "E-SERPI",
-        before: "La plataforma electrónica mediante la cual la ONAPI brinda orientación y gestiona solicitudes en línea se denomina ",
-        after: "."
-      },
-      {
-        id: "leg_4",
-        answer: "ONDA",
-        before: "En la República Dominicana, el derecho de autor sobre obras literarias, artísticas, musicales, audiovisuales y software se tramita ante la ",
-        after: "."
-      },
-      {
-        id: "leg_5",
-        answer: "registro mercantil y la inscripción tributaria",
-        before: "Entre los riesgos legales y administrativos en República Dominicana se encuentra cumplir con el ",
-        after: "."
-      },
-      {
-        id: "leg_6",
-        answer: "certificado de registro de la marca",
-        before: "Concluido favorablemente el trámite ante ONAPI, se concede el ",
-        after: "."
-      },
-      {
-        id: "leg_7",
-        answer: "documento de identidad del solicitante",
-        before: "Entre los requisitos principales de solicitud ante ONAPI figuran denominación, tipo de marca, clases de Niza, datos generales y ",
-        after: "."
-      },
-      {
-        id: "leg_8",
-        answer: "poder de representación",
-        before: "Cuando la solicitud ante ONAPI se realiza mediante representante, se requiere un ",
-        after: "."
-      },
-      {
-        id: "leg_9",
-        answer: "pago de las tasas establecidas",
-        before: "Tanto como requisito de solicitud como en el procedimiento de registro ante ONAPI se exige el ",
-        after: "."
-      },
-      {
-        id: "leg_10",
-        answer: "reproducciones del diseño",
-        before: "Cuando la marca solicitada ante ONAPI incluye elementos gráficos, se requieren ",
-        after: "."
-      },
-      {
-        id: "leg_11",
-        answer: "prueba legal de autoría",
-        before: "Aunque la protección del derecho de autor nace con la creación, el registro ante ONDA sirve como ",
-        after: "."
-      },
-      {
-        id: "leg_12",
-        answer: "derechos exclusivos",
-        before: "El registro de marca otorga protección jurídica frente a terceros y concede ",
-        after: " a su titular sobre los productos o servicios solicitados."
-      },
-      {
-        id: "leg_13",
-        answer: "micro, pequeñas y medianas empresas",
-        before: "Vinculado al fomento del emprendimiento en República Dominicana, el documento destaca el rol de las ",
-        after: " en la generación de empleo y dinamización económica."
-      },
-      {
-        id: "leg_14",
-        answer: "evaluación formal y de fondo",
-        before: "La protección de la propiedad industrial ante ONAPI se obtiene mediante solicitud, ",
-        after: " y registro."
-      }
-    ];
+    let currentBlockIndex = 0;
+    let userAnswers = {}; // { questionId: "palabra seleccionada" }
+    let shuffledWords = []; // Lista ordenada de palabras en el banco actual
+    let selectedSlotId = null; // ID de la ranura activa para colocación por toque
+    let isVerified = false; // Si el bloque actual ya fue verificado
+    let draggedWord = null; // Palabra siendo arrastrada (Drag & Drop)
 
-    const TOTAL_BLOCKS = 5;
-    const ITEMS_PER_BLOCK = 14;
-
-    let currentRoundIndex = 0;
-    let blockDecks = [];
-    let activeQuestions = [];
-    let shuffledBank = [];
-    let userAnswers = {};
-    let selectedBankWord = null;
-    let isVerified = false;
-    let isCompactStrip = false;
-    let toastTimeout = null;
-
+    /**
+     * UTILIDADES
+     */
     function shuffleArray(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    function normalizeText(str) {
-      return (str || "")
-        .toString()
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\s+/g, " ");
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast-notification");
-      const text = document.getElementById("toast-message");
-      if (!toast || !text) return;
-      text.textContent = msg;
-      toast.classList.remove("translate-y-6", "-translate-y-6", "opacity-0");
-      toast.classList.add("translate-y-0", "opacity-100");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add("-translate-y-6", "opacity-0");
-        toast.classList.remove("translate-y-0", "opacity-100");
+    function showToast(message) {
+      const toast = document.getElementById("toastNotification");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
       }, 2200);
     }
 
-    function buildRandomDecks() {
-      // Bloques B1, B2, B3 y B4 toman particiones disjuntas (sin repetir palabras) de los 56 ítems generales.
-      // Bloque B5 agrupa los 14 ítems de ley, entidades y requisitos legales del PDF.
-      const pool = shuffleArray(GENERAL_ITEMS);
-      blockDecks = [
-        pool.slice(0, 14),
-        pool.slice(14, 28),
-        pool.slice(28, 42),
-        pool.slice(42, 56),
-        shuffleArray(LEGAL_BLOCK)
-      ];
-    }
-
-    function switchRound(roundIdx) {
-      currentRoundIndex = roundIdx;
-      userAnswers = {};
-      selectedBankWord = null;
-      isVerified = false;
-
-      if (!blockDecks.length) {
-        buildRandomDecks();
-      }
-
-      activeQuestions = shuffleArray(blockDecks[roundIdx]);
-      shuffledBank = shuffleArray(activeQuestions.map(q => q.answer));
-
-      for (let i = 0; i < TOTAL_BLOCKS; i++) {
-        const tab = document.getElementById(`btn-round-${i + 1}`);
-        if (!tab) continue;
-        if (i === roundIdx) {
-          tab.className = "round-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-700 text-white shadow-sm";
-        } else {
-          tab.className = "round-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800";
-        }
-      }
-
-      const subtitle = document.getElementById("round-subtitle");
-      if (subtitle) {
-        if (roundIdx === 4) {
-          subtitle.textContent = "Bloque 5 de 5 • Leyes, Entidades y Requisitos Legales";
-        } else {
-          subtitle.textContent = `Bloque ${roundIdx + 1} de 5 • 14 palabras únicas`;
-        }
-      }
-
-      document.getElementById("results-banner").classList.add("hidden");
-      renderAll();
-    }
-
-    function shuffleAllMix() {
-      buildRandomDecks();
-      switchRound(currentRoundIndex);
-      showToast("Bloques mezclados sin repetir palabras (B5 = Ley y Marco Legal)");
-    }
-
-    function switchRound(roundIdx) {
-      currentRoundIndex = roundIdx;
-      userAnswers = {};
-      selectedBankWord = null;
-      isVerified = false;
-
-      if (!blockDecks.length) {
-        buildRandomDecks();
-      }
-
-      activeQuestions = shuffleArray(blockDecks[roundIdx]);
-      shuffledBank = shuffleArray(activeQuestions.map(q => q.answer));
-
-      for (let i = 0; i < TOTAL_BLOCKS; i++) {
-        const tab = document.getElementById(`btn-round-${i + 1}`);
-        if (!tab) continue;
-        if (i === roundIdx) {
-          tab.className = "round-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-700 text-white shadow-sm";
-        } else {
-          tab.className = "round-tab px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-neutral-800";
-        }
-      }
-
-      const subtitle = document.getElementById("round-subtitle");
-      if (subtitle) {
-        if (roundIdx === 3) {
-          subtitle.textContent = "Bloque 4 de 4 • Leyes, Entidades y Requisitos Legales";
-        } else {
-          subtitle.textContent = `Bloque ${roundIdx + 1} de 4 • 14 palabras únicas`;
-        }
-      }
-
-      document.getElementById("results-banner").classList.add("hidden");
-      renderAll();
-    }
-
-    function shuffleAllMix() {
-      buildRandomDecks();
-      switchRound(currentRoundIndex);
-      showToast("Bloques mezclados sin repetir palabras (B4 = Ley y Marco Legal)");
-    }
-
-    function resetCurrentRound() {
-      userAnswers = {};
-      selectedBankWord = null;
-      isVerified = false;
-      document.getElementById("results-banner").classList.add("hidden");
-      renderAll();
-      showToast("Bloque reiniciado");
-    }
-
-    function nextRound() {
-      if (currentRoundIndex === TOTAL_BLOCKS - 1) {
-        buildRandomDecks();
-        switchRound(0);
-        showToast("Nuevo ciclo aleatorio iniciado");
-      } else {
-        switchRound(currentRoundIndex + 1);
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function toggleDarkMode() {
-      document.documentElement.classList.toggle("dark");
-    }
-
-    function toggleMobileBank() {
-      isCompactStrip = !isCompactStrip;
-      const container = document.getElementById("word-bank-container");
-      const btn = document.getElementById("btn-toggle-bank");
-      if (isCompactStrip) {
-        container.classList.add("compact-strip");
-        btn.textContent = "Cuadrícula";
-      } else {
-        container.classList.remove("compact-strip");
-        btn.textContent = "Fila";
-      }
-    }
-
-    function selectBankWord(word) {
-      if (isVerified) return;
-      if (selectedBankWord === word) {
-        selectedBankWord = null;
-      } else {
-        selectedBankWord = word;
-      }
-      renderWordBank();
-      renderQuestions();
-    }
-
-    function clearSelectedWord() {
-      selectedBankWord = null;
-      renderWordBank();
-      renderQuestions();
-    }
-
-    function assignWordToSlot(qIdx, word) {
-      if (isVerified || !word) return;
-      Object.keys(userAnswers).forEach(key => {
-        if (userAnswers[key] === word) {
-          delete userAnswers[key];
-        }
-      });
-      userAnswers[qIdx] = word;
-      selectedBankWord = null;
-      renderAll();
-    }
-
-    function handleSlotClick(qIdx) {
-      if (isVerified) return;
-      if (selectedBankWord) {
-        assignWordToSlot(qIdx, selectedBankWord);
-      } else if (userAnswers[qIdx]) {
-        delete userAnswers[qIdx];
-        renderAll();
-      } else {
-        showToast("Toca primero una palabra del banco");
-      }
-    }
-
-    function updateProgress() {
-      const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k]).length;
-      const pct = Math.round((answeredCount / ITEMS_PER_BLOCK) * 100);
-      document.getElementById("progress-label").textContent = `${answeredCount}/${ITEMS_PER_BLOCK}`;
-      document.getElementById("progress-bar").style.width = `${pct}%`;
-    }
-
-    function renderWordBank() {
-      const container = document.getElementById("word-bank-container");
-      const indicator = document.getElementById("selection-indicator");
-      const selectedName = document.getElementById("selected-word-name");
-
-      if (selectedBankWord) {
-        indicator.classList.remove("hidden");
-        selectedName.textContent = selectedBankWord;
-      } else {
-        indicator.classList.add("hidden");
-      }
-
-      const usedSet = new Set(Object.values(userAnswers));
+    /**
+     * INICIALIZACIÓN Y RENDERIZADO DE PESTAÑAS DE BLOQUES
+     */
+    function renderBlockTabs() {
+      const container = document.getElementById("blockTabs");
+      const isDark = document.documentElement.classList.contains("dark");
       container.innerHTML = "";
 
-      shuffledBank.forEach((word) => {
-        const isUsed = usedSet.has(word);
-        const isSelected = selectedBankWord === word;
-
+      STUDY_BLOCKS.forEach((block, index) => {
+        const isActive = index === currentBlockIndex;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = word;
-        btn.draggable = !isUsed && !isVerified;
+        btn.textContent = block.code;
+        btn.setAttribute("aria-label", `Ir al ${block.title}`);
+        btn.className = isActive
+          ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#10b981] text-[#052016] shadow-sm transition-all shrink-0"
+          : isDark
+            ? "px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-[#1c2126] transition-all shrink-0"
+            : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-all shrink-0";
 
-        if (isUsed) {
-          btn.className = "word-chip used px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-neutral-900 text-slate-400 dark:text-neutral-600 border border-slate-200 dark:border-neutral-800 line-through cursor-default";
-          btn.disabled = true;
-        } else if (isSelected) {
-          btn.className = "word-chip px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black border border-amber-400 shadow-sm cursor-pointer";
-        } else {
-          btn.className = "word-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-emerald-50 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-neutral-700 cursor-pointer";
-        }
-
-        btn.addEventListener("click", () => selectBankWord(word));
-        btn.addEventListener("dragstart", (e) => {
-          e.dataTransfer.setData("text/plain", word);
-        });
-
+        btn.onclick = () => loadBlock(index);
         container.appendChild(btn);
       });
     }
 
+    /**
+     * CARGAR UN BLOQUE ESPECÍFICO
+     */
+    function loadBlock(index) {
+      currentBlockIndex = index;
+      const block = STUDY_BLOCKS[currentBlockIndex];
+
+      // Reiniciar estado del bloque
+      userAnswers = {};
+      isVerified = false;
+      shuffledWords = shuffleArray(block.items.map(item => item.answer));
+      selectedSlotId = block.items[0]?.id || null;
+
+      // Ocultar banner de resultados
+      const banner = document.getElementById("resultsBanner");
+      banner.classList.add("hidden");
+
+      // Actualizar cabecera
+      document.getElementById("headerSubtitle").textContent =
+        `Bloque ${block.id} de ${STUDY_BLOCKS.length} • ${block.items.length} palabras únicas`;
+      document.getElementById("blockTopicTitle").textContent = block.title;
+
+      // Habilitar botón de verificar
+      const verifyBtn = document.getElementById("verifyBtn");
+      verifyBtn.disabled = false;
+      verifyBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+      renderBlockTabs();
+      renderQuestions();
+      renderWordBank();
+    }
+
+    /**
+     * RENDERIZAR TARJETAS DE ORACIONES (COLUMNA IZQUIERDA)
+     */
     function renderQuestions() {
-      const container = document.getElementById("questions-container");
+      const block = STUDY_BLOCKS[currentBlockIndex];
+      const container = document.getElementById("questionsContainer");
+      const isDark = document.documentElement.classList.contains("dark");
       container.innerHTML = "";
 
-      activeQuestions.forEach((item, idx) => {
-        const userVal = userAnswers[idx] || "";
-        const isCorrect = isVerified && normalizeText(userVal) === normalizeText(item.answer);
-        const isWrong = isVerified && !isCorrect;
+      block.items.forEach((item, idx) => {
+        const userVal = userAnswers[item.id] || "";
+        const isCorrect = isVerified && userVal === item.answer;
+        const isIncorrect = isVerified && userVal !== item.answer;
+        const isTarget = !isVerified && selectedSlotId === item.id;
 
-        const card = document.createElement("div");
-        let cardBorder = "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900";
-        if (isCorrect) {
-          cardBorder = "border-emerald-600/80 bg-emerald-50/50 dark:bg-emerald-950/25";
-        } else if (isWrong) {
-          cardBorder = "border-rose-600/80 bg-rose-50/50 dark:bg-rose-950/25";
-        }
-
-        card.className = `rounded-2xl border p-3.5 sm:p-4 lg:p-5 shadow-2xs transition-colors ${cardBorder}`;
-
-        let slotStyle = "";
-        if (isCorrect) {
-          slotStyle = "border-emerald-500 bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 font-bold";
-        } else if (isWrong) {
-          slotStyle = "border-rose-500 bg-rose-600/20 text-rose-700 dark:text-rose-300 font-bold line-through";
-        } else if (userVal) {
-          slotStyle = "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold";
-        } else if (selectedBankWord) {
-          slotStyle = "border-amber-400 bg-amber-50/60 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300";
+        // Estilos de tarjeta según estado y tema
+        let cardClasses = "rounded-2xl border p-4 sm:p-5 transition-all ";
+        if (isVerified) {
+          if (isCorrect) {
+            cardClasses += isDark
+              ? "bg-[#0d1f19] border-[#10b981]/60"
+              : "bg-emerald-50/90 border-emerald-400";
+          } else {
+            cardClasses += isDark
+              ? "bg-[#1e1215] border-[#ef4444]/60"
+              : "bg-red-50/90 border-red-300";
+          }
         } else {
-          slotStyle = "border-slate-300 dark:border-zinc-700 bg-slate-100/80 dark:bg-zinc-800/80 text-slate-400 dark:text-zinc-500";
+          cardClasses += isDark
+            ? "bg-[#121517] border-[#23282c] hover:border-[#2f363c]"
+            : "bg-white border-slate-200 shadow-sm hover:border-slate-300";
         }
 
-        const slotDisplay = userVal ? userVal : "________________";
+        // Clases de la ranura
+        let slotClasses = "blank-slot";
+        if (isVerified) {
+          slotClasses += isCorrect ? " correct" : " incorrect";
+        } else {
+          if (userVal) slotClasses += " filled";
+          if (isTarget) slotClasses += " active-target";
+        }
 
+        const slotDisplayText = userVal ? userVal : "............";
+
+        const card = document.createElement("article");
+        card.className = cardClasses;
+
+        // Contenido de la tarjeta
         card.innerHTML = `
-          <div class="flex items-start gap-2.5 sm:gap-3">
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-extrabold text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">
+          <div class="flex items-start gap-3.5">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+              isVerified
+                ? isCorrect
+                  ? "bg-emerald-500/20 text-emerald-400"
+                  : "bg-red-500/20 text-red-400"
+                : isDark
+                  ? "bg-[#1c2126] text-gray-400"
+                  : "bg-slate-100 text-slate-600"
+            }">
               ${idx + 1}
             </span>
-            <div class="flex-1 min-w-0 text-xs sm:text-sm lg:text-[15px] leading-relaxed text-slate-800 dark:text-zinc-200">
+
+            <div class="flex-1 text-sm sm:text-[15px] leading-relaxed ${
+              isDark ? "text-gray-200" : "text-slate-800"
+            }">
               <span>${item.before}</span>
-              <button type="button"
-                data-qidx="${idx}"
-                class="blank-slot inline-flex items-center justify-center min-w-[120px] sm:min-w-[140px] max-w-full px-2.5 py-1 my-0.5 rounded-lg border-2 border-dashed text-xs sm:text-sm align-baseline cursor-pointer ${slotStyle}">
-                ${slotDisplay}
-              </button>
+              <span
+                role="button"
+                tabindex="0"
+                data-slot-id="${item.id}"
+                class="${slotClasses}"
+                title="${
+                  isVerified
+                    ? "Resultado verificado"
+                    : userVal
+                      ? "Toca para quitar esta palabra"
+                      : "Toca para seleccionar este espacio"
+                }"
+              >${slotDisplayText}</span>
               <span>${item.after}</span>
-              ${isWrong ? `
-                <div class="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Respuesta correcta: <span class="underline">${item.answer}</span>
-                </div>
-              ` : ""}
+
+              ${
+                isIncorrect
+                  ? `<div class="mt-2.5 text-xs sm:text-sm font-medium ${
+                      isDark ? "text-emerald-400" : "text-emerald-700"
+                    }">
+                      Respuesta correcta: <span class="underline font-bold">${item.answer}</span>
+                    </div>`
+                  : ""
+              }
             </div>
           </div>
         `;
 
-        const slotBtn = card.querySelector(".blank-slot");
-        slotBtn.addEventListener("click", () => handleSlotClick(idx));
-        slotBtn.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          slotBtn.classList.add("drag-over");
+        // Eventos de interacción en la ranura
+        const slotEl = card.querySelector("[data-slot-id]");
+
+        slotEl.addEventListener("click", () => {
+          if (isVerified) return;
+          if (userAnswers[item.id]) {
+            // Si ya tiene palabra, devolverla al banco y seleccionar esta ranura
+            delete userAnswers[item.id];
+            selectedSlotId = item.id;
+            renderQuestions();
+            renderWordBank();
+          } else {
+            // Si está vacía, marcarla como ranura objetivo activa
+            selectedSlotId = item.id;
+            renderQuestions();
+          }
         });
-        slotBtn.addEventListener("dragleave", () => {
-          slotBtn.classList.remove("drag-over");
-        });
-        slotBtn.addEventListener("drop", (e) => {
+
+        // Soporte Drag & Drop sobre la ranura
+        slotEl.addEventListener("dragover", (e) => {
+          if (isVerified) return;
           e.preventDefault();
-          slotBtn.classList.remove("drag-over");
-          const droppedWord = e.dataTransfer.getData("text/plain");
-          if (droppedWord) assignWordToSlot(idx, droppedWord);
+          slotEl.classList.add("drag-over");
+        });
+
+        slotEl.addEventListener("dragleave", () => {
+          slotEl.classList.remove("drag-over");
+        });
+
+        slotEl.addEventListener("drop", (e) => {
+          if (isVerified) return;
+          e.preventDefault();
+          slotEl.classList.remove("drag-over");
+          const word = e.dataTransfer.getData("text/plain") || draggedWord;
+          if (word) {
+            placeWordInSlot(item.id, word);
+          }
         });
 
         container.appendChild(card);
       });
     }
 
-    function renderAll() {
-      renderWordBank();
-      renderQuestions();
-      updateProgress();
+    /**
+     * RENDERIZAR BANCO DE PALABRAS (COLUMNA DERECHA)
+     */
+    function renderWordBank() {
+      const block = STUDY_BLOCKS[currentBlockIndex];
+      const container = document.getElementById("wordChipsContainer");
+      const counterPill = document.getElementById("bankCounterPill");
+      const isDark = document.documentElement.classList.contains("dark");
+
+      const usedWordsSet = new Set(Object.values(userAnswers));
+      const availableCount = block.items.length - usedWordsSet.size;
+      counterPill.textContent = `${availableCount}/${block.items.length}`;
+
+      container.innerHTML = "";
+
+      shuffledWords.forEach((word) => {
+        const isUsed = usedWordsSet.has(word);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = word;
+        chip.draggable = !isUsed && !isVerified;
+
+        chip.className = `word-chip px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-medium border text-left ${
+          isUsed ? "used " : ""
+        }${
+          isDark
+            ? "bg-[#171b1e] border-[#2a3137] text-gray-200 hover:bg-[#1d2327]"
+            : "bg-slate-50 border-slate-300 text-slate-800 hover:bg-emerald-50"
+        }`;
+
+        // Clic o toque en chip: colocar en ranura seleccionada o siguiente vacía
+        chip.addEventListener("click", () => {
+          if (isVerified || isUsed) return;
+          const targetId = getNextTargetSlotId();
+          if (targetId) {
+            placeWordInSlot(targetId, word);
+          }
+        });
+
+        // Eventos Drag & Drop
+        chip.addEventListener("dragstart", (e) => {
+          if (isVerified || isUsed) {
+            e.preventDefault();
+            return;
+          }
+          draggedWord = word;
+          e.dataTransfer.setData("text/plain", word);
+        });
+
+        chip.addEventListener("dragend", () => {
+          draggedWord = null;
+        });
+
+        container.appendChild(chip);
+      });
     }
 
+    /**
+     * COLOCAR UNA PALABRA EN UNA RANURA Y AVANZAR AUTOMÁTICAMENTE A LA SIGUIENTE VACÍA
+     */
+    function placeWordInSlot(slotId, word) {
+      if (isVerified) return;
+
+      // Si esa palabra estaba en otra ranura, quitarla de allá primero
+      for (const key of Object.keys(userAnswers)) {
+        if (userAnswers[key] === word) {
+          delete userAnswers[key];
+        }
+      }
+
+      userAnswers[slotId] = word;
+
+      // Buscar automáticamente la siguiente ranura vacía para agilizar el flujo
+      const block = STUDY_BLOCKS[currentBlockIndex];
+      const currentIdx = block.items.findIndex((i) => i.id === slotId);
+      let nextEmpty = null;
+
+      for (let i = currentIdx + 1; i < block.items.length; i++) {
+        if (!userAnswers[block.items[i].id]) {
+          nextEmpty = block.items[i].id;
+          break;
+        }
+      }
+      if (!nextEmpty) {
+        for (let i = 0; i < block.items.length; i++) {
+          if (!userAnswers[block.items[i].id]) {
+            nextEmpty = block.items[i].id;
+            break;
+          }
+        }
+      }
+
+      selectedSlotId = nextEmpty;
+      renderQuestions();
+      renderWordBank();
+    }
+
+    /**
+     * OBTENER LA RANURA DESTINO ACTUAL O LA PRIMERA VACÍA
+     */
+    function getNextTargetSlotId() {
+      const block = STUDY_BLOCKS[currentBlockIndex];
+      if (selectedSlotId && !userAnswers[selectedSlotId]) {
+        return selectedSlotId;
+      }
+      const firstEmpty = block.items.find((item) => !userAnswers[item.id]);
+      return firstEmpty ? firstEmpty.id : block.items[0].id;
+    }
+
+    /**
+     * MEZCLAR PALABRAS DEL BANCO ("Mix")
+     */
+    function shuffleAvailableChips() {
+      if (isVerified) {
+        showToast("Reinicia el bloque para volver a mezclar y practicar.");
+        return;
+      }
+      shuffledWords = shuffleArray(shuffledWords);
+      renderWordBank();
+      showToast("Banco de palabras mezclado.");
+    }
+
+    /**
+     * VERIFICAR RESPUESTAS DEL BLOQUE ACTUAL
+     */
     function verifyAnswers() {
+      const block = STUDY_BLOCKS[currentBlockIndex];
+      const answeredCount = Object.keys(userAnswers).length;
+
+      if (answeredCount === 0) {
+        showToast("Coloca al menos una palabra antes de verificar.");
+        return;
+      }
+
       isVerified = true;
-      selectedBankWord = null;
+      selectedSlotId = null;
 
       let correctCount = 0;
-      activeQuestions.forEach((item, idx) => {
-        if (normalizeText(userAnswers[idx]) === normalizeText(item.answer)) {
+      block.items.forEach((item) => {
+        if (userAnswers[item.id] === item.answer) {
           correctCount++;
         }
       });
 
-      const pct = Math.round((correctCount / ITEMS_PER_BLOCK) * 100);
-      const banner = document.getElementById("results-banner");
-      const badge = document.getElementById("score-badge");
-      const fraction = document.getElementById("score-fraction");
-      const percent = document.getElementById("score-percent");
-      const title = document.getElementById("results-title");
-      const feedback = document.getElementById("results-feedback");
+      const total = block.items.length;
+      const percent = Math.round((correctCount / total) * 100);
+      const isPerfect = correctCount === total;
 
-      fraction.textContent = `${correctCount}/${ITEMS_PER_BLOCK}`;
-      percent.textContent = `${pct}%`;
+      // Configurar banner de resultados
+      const banner = document.getElementById("resultsBanner");
+      const scoreBadge = document.getElementById("scoreBadge");
+      const scoreFraction = document.getElementById("scoreFraction");
+      const scorePercent = document.getElementById("scorePercent");
+      const resultHeading = document.getElementById("resultHeading");
+      const resultSubtext = document.getElementById("resultSubtext");
+      const isDark = document.documentElement.classList.contains("dark");
+
+      scoreFraction.textContent = `${correctCount}/${total}`;
+      scorePercent.textContent = `${percent}%`;
+
       banner.classList.remove("hidden");
 
-      if (correctCount === ITEMS_PER_BLOCK) {
-        banner.className = "mb-4 rounded-2xl p-4 border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100";
-        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-emerald-600";
-        title.textContent = "¡Dominio total del bloque!";
-        feedback.textContent = "Completaste las 14 palabras correctamente.";
-      } else if (correctCount >= 10) {
-        banner.className = "mb-4 rounded-2xl p-4 border border-amber-500 bg-amber-50 dark:bg-amber-950/35 text-amber-950 dark:text-amber-100";
-        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-amber-500";
-        title.textContent = "¡Muy buen avance!";
-        feedback.textContent = "Revisa las respuestas marcadas en rojo para afinar los conceptos faltantes.";
+      if (isPerfect) {
+        banner.className = isDark
+          ? "mb-6 rounded-2xl border border-[#10b981]/60 bg-[#0d211a] p-4 sm:p-5 transition-all duration-300"
+          : "mb-6 rounded-2xl border border-emerald-400 bg-emerald-50 p-4 sm:p-5 transition-all duration-300";
+
+        scoreBadge.className =
+          "px-3.5 py-2 rounded-xl font-bold text-center shrink-0 min-w-[68px] bg-[#10b981] text-[#052016]";
+        resultHeading.className = isDark
+          ? "text-base sm:text-lg font-bold text-emerald-300"
+          : "text-base sm:text-lg font-bold text-emerald-900";
+        resultHeading.textContent = "¡Excelente! Bloque completado";
+        resultSubtext.className = isDark
+          ? "text-xs sm:text-sm text-emerald-200/80 mt-0.5"
+          : "text-xs sm:text-sm text-emerald-800 mt-0.5";
+        resultSubtext.textContent =
+          "Has dominado todas las palabras de este bloque. Avanza al siguiente.";
       } else {
-        banner.className = "mb-4 rounded-2xl p-4 border border-rose-500 bg-rose-50 dark:bg-rose-950/35 text-rose-950 dark:text-rose-100";
-        badge.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-white shrink-0 bg-rose-600";
-        title.textContent = "Sigue practicando este bloque";
-        feedback.textContent = "Observa la palabra correcta debajo de cada oración y vuelve a intentarlo.";
+        banner.className = isDark
+          ? "mb-6 rounded-2xl border border-[#ef4444]/60 bg-[#211114] p-4 sm:p-5 transition-all duration-300"
+          : "mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 sm:p-5 transition-all duration-300";
+
+        scoreBadge.className =
+          "px-3.5 py-2 rounded-xl font-bold text-center shrink-0 min-w-[68px] bg-[#ef4444] text-white";
+        resultHeading.className = isDark
+          ? "text-base sm:text-lg font-bold text-white"
+          : "text-base sm:text-lg font-bold text-red-950";
+        resultHeading.textContent = "Sigue practicando este bloque";
+        resultSubtext.className = isDark
+          ? "text-xs sm:text-sm text-gray-300 mt-0.5"
+          : "text-xs sm:text-sm text-red-800 mt-0.5";
+        resultSubtext.textContent =
+          "Observa la palabra correcta debajo de cada oración y vuelve a intentarlo.";
       }
 
-      renderAll();
+      // Deshabilitar botón Verificar hasta reiniciar
+      const verifyBtn = document.getElementById("verifyBtn");
+      verifyBtn.disabled = true;
+      verifyBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+      renderQuestions();
+      renderWordBank();
+
+      // Desplazar suavemente hacia arriba para ver el resumen
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    /**
+     * REINICIAR EL BLOQUE ACTUAL
+     */
+    function resetCurrentBlock() {
+      loadBlock(currentBlockIndex);
+      showToast("Bloque reiniciado.");
+    }
+
+    /**
+     * AVANZAR AL SIGUIENTE BLOQUE
+     */
+    function goToNextBlock() {
+      const nextIndex = (currentBlockIndex + 1) % STUDY_BLOCKS.length;
+      loadBlock(nextIndex);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * CAMBIO DE TEMA CLARO / OSCURO
+     */
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle("dark");
+      applyThemeClasses(isDark);
+      renderBlockTabs();
+      renderQuestions();
+      renderWordBank();
+    }
+
+    function applyThemeClasses(isDark) {
+      const body = document.body;
+      const header = document.getElementById("mainHeader");
+      const headerTitle = document.getElementById("headerTitle");
+      const blockTabs = document.getElementById("blockTabs");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const blockTopicTitle = document.getElementById("blockTopicTitle");
+      const wordBankCard = document.getElementById("wordBankCard");
+      const bankCounterPill = document.getElementById("bankCounterPill");
+      const bankFooterActions = document.getElementById("bankFooterActions");
+      const sidebarResetBtn = document.getElementById("sidebarResetBtn");
+      const sidebarNextBtn = document.getElementById("sidebarNextBtn");
+      const bannerResetBtn = document.getElementById("bannerResetBtn");
+      const sunIcon = document.getElementById("sunIcon");
+      const moonIcon = document.getElementById("moonIcon");
+
+      if (isDark) {
+        body.className = "bg-[#0b0d0e] text-gray-100 min-h-screen flex flex-col";
+        header.className = "sticky top-0 z-30 bg-[#0b0d0e]/95 backdrop-blur-md border-b border-[#10b981] transition-colors duration-200";
+        headerTitle.className = "text-base sm:text-lg font-bold tracking-tight leading-tight text-white";
+        blockTabs.className = "flex items-center bg-[#121517] border border-[#23282c] p-1 rounded-xl gap-1 overflow-x-auto max-w-[76vw] sm:max-w-none";
+        themeToggleBtn.className = "w-9 h-9 rounded-xl bg-[#121517] border border-[#23282c] hover:border-[#10b981] flex items-center justify-center text-gray-300 hover:text-emerald-400 transition-colors shrink-0";
+        blockTopicTitle.className = "text-sm sm:text-base font-semibold text-gray-200";
+        wordBankCard.className = "rounded-2xl bg-[#121517] border border-[#23282c] p-4 sm:p-5 shadow-xl transition-colors";
+        bankCounterPill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1b2024] text-gray-300 border border-[#2a3137]";
+        bankFooterActions.className = "flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#23282c]";
+        sidebarResetBtn.className = "flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-[#181c20] hover:bg-[#22272c] border border-[#2a3036] text-gray-200 font-semibold text-xs sm:text-sm transition-colors";
+        sidebarNextBtn.className = "flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-[#181c20] hover:bg-[#22272c] border border-[#2a3036] text-gray-200 font-semibold text-xs sm:text-sm transition-colors";
+        bannerResetBtn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-[#171b1e] border-[#2a3036] text-gray-200 hover:border-gray-500";
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+      } else {
+        body.className = "bg-slate-50 text-slate-900 min-h-screen flex flex-col";
+        header.className = "sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#10b981] transition-colors duration-200 shadow-sm";
+        headerTitle.className = "text-base sm:text-lg font-bold tracking-tight leading-tight text-slate-900";
+        blockTabs.className = "flex items-center bg-slate-100 border border-slate-200 p-1 rounded-xl gap-1 overflow-x-auto max-w-[76vw] sm:max-w-none";
+        themeToggleBtn.className = "w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 hover:border-[#10b981] flex items-center justify-center text-slate-700 hover:text-emerald-600 transition-colors shrink-0";
+        blockTopicTitle.className = "text-sm sm:text-base font-semibold text-slate-800";
+        wordBankCard.className = "rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-lg transition-colors";
+        bankCounterPill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300";
+        bankFooterActions.className = "flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-slate-200";
+        sidebarResetBtn.className = "flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm transition-colors";
+        sidebarNextBtn.className = "flex-1 sm:flex-initial py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm transition-colors";
+        bannerResetBtn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors bg-white border-slate-300 text-slate-800 hover:bg-slate-100";
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+      }
+    }
+
+    // Event listener del botón de tema
+    document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+
+    // Inicializar aplicación al cargar
     window.addEventListener("DOMContentLoaded", () => {
-      buildRandomDecks();
-      switchRound(0);
+      loadBlock(0);
     });
   </script>
 </body>
